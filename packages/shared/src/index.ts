@@ -81,3 +81,22 @@ export const storyChapters: StoryChapter[] = [
 
 export const firstSelectionChapter = storyChapters[0];
 export const getStoryChapter = (chapterNumber: number) => storyChapters[chapterNumber - 1] ?? null;
+
+
+export type StrikerProfile = {
+  id: string;
+  name: string;
+  weapon: string;
+  style: string;
+  description: string;
+  attribute: string;
+};
+
+export const strikerProfiles: StrikerProfile[] = [
+  { id: "isagi", name: "Yoichi Isagi", weapon: "Spatial Awareness · Direct Shot", style: "FIELD VISION", description: "อ่านตำแหน่งผู้เล่นและพื้นที่ว่างเพื่อคาดการณ์จังหวะสำคัญ ก่อนจบสกอร์ด้วย Direct Shot", attribute: "GAME IQ" },
+  { id: "bachira", name: "Meguru Bachira", weapon: "Ginga-style Dribbling", style: "CREATIVE DRIBBLER", description: "ใช้การเลี้ยงบอลที่คาดเดายากและจังหวะสร้างสรรค์เพื่อผ่านคู่แข่ง", attribute: "DRIBBLING" },
+  { id: "chigiri", name: "Hyoma Chigiri", weapon: "Explosive Speed", style: "SPEEDSTER", description: "เร่งความเร็วเพื่อโจมตีพื้นที่ด้านหลังแนวรับและสร้างความได้เปรียบจากการวิ่ง", attribute: "SPEED" },
+  { id: "kunigami", name: "Rensuke Kunigami", weapon: "Powerful Left-footed Shot", style: "POWER STRIKER", description: "ใช้พละกำลังและการยิงด้วยเท้าซ้ายเพื่อสร้างโอกาสจบสกอร์จากระยะไกล", attribute: "SHOOTING POWER" },
+  { id: "nagi", name: "Seishiro Nagi", weapon: "Trapping", style: "GENIUS TRAPPER", description: "ควบคุมบอลแรกได้อย่างโดดเด่น เปลี่ยนบอลยากให้กลายเป็นจังหวะเล่นต่อ", attribute: "BALL CONTROL" },
+  { id: "barou", name: "Shoei Barou", weapon: "Predator Eye · Powerful Shot", style: "KING OF THE FIELD", description: "มองหาช่องยิงในจังหวะที่เหมาะสมและใช้ความเด็ดขาดเพื่อจบการบุก", attribute: "FINISHING" }
+];

@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { PROJECT_NAME, storyChapters, type StoryChoice } from "@ego/shared";
+import { PROJECT_NAME, storyChapters, strikerProfiles, type StoryChoice } from "@ego/shared";
 import "./styles.css";
 import MultiplayerPanel from "./components/MultiplayerPanel";
 
@@ -8,7 +8,7 @@ export default function App() {
   const [chapter, setChapter] = useState(0);
   const [showResult, setShowResult] = useState(false);
   const [playerName, setPlayerName] = useState("STRIKER 001");
-  const [nameEditing, setNameEditing] = useState(false);
+  const [nameEditing, setNameEditing] = useState(false);\n  const [selectedStrikerId, setSelectedStrikerId] = useState("isagi");\n  const selectedStriker = strikerProfiles.find(item => item.id === selectedStrikerId) ?? strikerProfiles[0];
   const [attributes, setAttributes] = useState({ ego: 50, gameIq: 50, teamTrust: 50 });
   const activeChapter = storyChapters[chapter];
   const result = useMemo(() => choice?.result ?? null, [choice]);
@@ -84,6 +84,16 @@ export default function App() {
             </section>
           )}
 
+          <section className="striker-archive">
+            <div className="archive-heading"><div><div className="eyebrow">BLUE LOCK / PLAYER DATABASE</div><h2>STRIKER WEAPON ARCHIVE</h2></div><span>SELECT A PROFILE</span></div>
+            <p className="archive-intro">เลือกนักเตะเพื่อดูอาวุธประจำตัวและสไตล์การเล่น ข้อมูลนี้เป็นโปรไฟล์อ้างอิง ไม่ได้เปลี่ยนรูปแบบเกมให้เป็นการควบคุมฟุตบอลแบบเรียลไทม์</p>
+            <div className="striker-grid">
+              {strikerProfiles.map(item => <button key={item.id} className={selectedStrikerId === item.id ? "striker-card active" : "striker-card"} onClick={() => setSelectedStrikerId(item.id)} aria-pressed={selectedStrikerId === item.id}>
+                <span className="striker-index">BL / {String(strikerProfiles.indexOf(item) + 1).padStart(2, "0")}</span><b>{item.name}</b><small>{item.style}</small>
+              </button>)}
+            </div>
+            <div className="weapon-detail"><div><span>SELECTED STRIKER</span><h3>{selectedStriker.name}</h3></div><div><span>SIGNATURE WEAPON</span><strong>{selectedStriker.weapon}</strong></div><p>{selectedStriker.description}</p><small>FOCUS ATTRIBUTE · {selectedStriker.attribute}</small></div>
+          </section>
           <MultiplayerPanel displayName={playerName} selectedChoiceId={choice?.id} chapterNumber={chapter + 1} />
           <footer><span>{PROJECT_NAME}</span><span>UNOFFICIAL FAN PROJECT · STORY PROTOTYPE</span></footer>
         </section>

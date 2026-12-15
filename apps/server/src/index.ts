@@ -18,7 +18,9 @@ const server = createServer((_req, res) => {
 const wss = new WebSocketServer({ noServer: true });
 
 server.on("upgrade", (req, socket, head) => {
-  if (req.url !== "/ws") { socket.write("HTTP/1.1 404 Not Found\r\n\r\n"); socket.destroy(); return; }
+  if (req.url !== "/ws") { socket.write("HTTP/1.1 404 Not Found\r
+\r
+"); socket.destroy(); return; }
   wss.handleUpgrade(req, socket, head, ws => wss.emit("connection", ws, req));
 });
 

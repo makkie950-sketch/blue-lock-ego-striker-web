@@ -92,3 +92,8 @@
 }
 .cinematic-transport-button:hover { background: rgba(35, 105, 160, 0.58); }
 .cinematic-transport-button:focus-visible { outline: 2px solid #8bd8ff; outline-offset: 3px; }
+
+
+.cinematic-asset-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.cinematic-asset-heading small { color: #8fc8ee; }
+.cinematic-asset-note { color: #9eb5c9; font-size: 0.78rem; line-height: 1.5; }

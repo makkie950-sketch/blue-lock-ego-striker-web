@@ -12,6 +12,14 @@ export default function App() {
   const [selectedStrikerId, setSelectedStrikerId] = useState("isagi");
   const selectedStriker = strikerProfiles.find(item => item.id === selectedStrikerId) ?? strikerProfiles[0];
   const [attributes, setAttributes] = useState({ ego: 50, gameIq: 50, teamTrust: 50 });
+  const [routeFlags, setRouteFlags] = useState<string[]>([]);
+  const routeContext = routeFlags.includes("independent-route")
+    ? "คู่แข่งเริ่มจับตาการเล่นแบบพึ่งพาตัวเองของคุณ และกำลังเตรียมปิดพื้นที่ที่คุณชอบใช้"
+    : routeFlags.includes("observer-route")
+      ? "คู่แข่งรู้ว่าคุณชอบอ่านเกม พวกเขาจึงเริ่มเคลื่อนไหวหลอกเพื่อป้อนข้อมูลผิดให้คุณ"
+      : routeFlags.includes("cooperation-route")
+        ? "คู่แข่งเริ่มจับทางการประสานงานของคุณ และพยายามตัดความเชื่อมโยงระหว่างผู้เล่น"
+        : "คู่แข่งกำลังวิเคราะห์จุดแข็งจากการตัดสินใจที่ผ่านมา เพื่อหาวิธีหยุดคุณ";
   const activeChapter = storyChapters[chapter];
   const result = useMemo(() => choice?.result ?? null, [choice]);
 
@@ -67,8 +75,8 @@ export default function App() {
           {!showResult ? (
             <section className="decision-panel">
               <div className="scene-heading"><span className="scene-number">{String(chapter + 1).padStart(2, "0")}</span><div><div className="eyebrow">CURRENT SCENARIO</div><h2>{activeChapter.title}</h2></div></div>
-              <p className="story-text">{activeChapter.description}</p>
-              <div className="dialogue"><span>PROJECT DIRECTIVE</span><p>“{activeChapter.dialogue}”</p></div>
+              <p className="story-text">{chapter === 3 ? routeContext : activeChapter.description}</p>
+              <div className="dialogue"><span>PROJECT DIRECTIVE</span><p>“{chapter === 3 ? "คู่แข่งอ่านรูปแบบเดิมของนายออกแล้ว จงเลือกว่าจะตอบโต้ด้วยวิธีไหน" : activeChapter.dialogue}”</p></div>
               <div className="choice-heading"><span>MAKE YOUR DECISION</span><small>เลือกได้หนึ่งข้อ · ผลลัพธ์จะส่งผลต่อค่าสถานะของคุณ</small></div>
               <div className="choice-list">
                 {activeChapter.choices.map((item, index) => <button className="choice-card" key={item.id} onClick={() => selectChoice(item)}><span className="choice-letter">{String.fromCharCode(65 + index)}</span><span className="choice-copy"><b>{item.title}</b><small>{item.description}</small></span><span className="choice-arrow">↗</span></button>)}

@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { PROJECT_NAME, firstSelectionChapter, type StoryChoice } from "@ego/shared";
 import "./styles.css";
+import MultiplayerPanel from "./components/MultiplayerPanel";
 
 type Result = { title: string; body: string; effects: string[]; next: string };
 const results: Record<string, Result> = {
@@ -77,7 +78,7 @@ export default function App() {
             </section>
           )}
 
-          <div className="multiplayer-strip"><div className="multi-icon">◎</div><div><b>INDIVIDUAL CHOICE MULTIPLAYER</b><p>ผู้เล่นแต่ละคนมีเส้นทางและผลลัพธ์ของตัวเอง แม้อยู่ในเหตุการณ์เดียวกัน</p></div><span className="planned-pill">ROOM SYSTEM NEXT</span></div>
+          <MultiplayerPanel displayName={playerName} />
           <footer><span>{PROJECT_NAME}</span><span>UNOFFICIAL FAN PROJECT · STORY PROTOTYPE</span></footer>
         </section>
       </div>

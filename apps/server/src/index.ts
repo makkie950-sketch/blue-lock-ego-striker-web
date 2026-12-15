@@ -44,7 +44,11 @@ function current(client: Client) {
 function newPlayer(displayName: unknown): Player {
   const playerId = randomUUID();
   return { playerId, displayName: nameOf(displayName), connected: true, chapterNumber: 1,
-    state: { playerId, chapterId: storyChapters[0].id, attributes: { ego: 50, gameIq: 50, teamTrust: 50 }, relationshipFlags: [], rivalRecognition: 0 } };
+    state: { playerId, chapterId: storyChapters[0].id, attributes: { ego: 50, gameIq: 50, teamTrust: 50 }, relationshipFlags: [], rivalRecognition: 0, rivalRelationships: [
+      { rivalId: "barou", affinity: 0, rivalry: 0 },
+      { rivalId: "isagi", affinity: 0, rivalry: 0 },
+      { rivalId: "bachira", affinity: 0, rivalry: 0 }
+    ] } };
 }
 function clientsHasPlayer(room: Room, playerId: string) {
   return [...clients].some(c => c.roomId === room.roomId && c.playerId === playerId);
@@ -92,6 +96,15 @@ function handle(client: Client, raw: RawData) {
     for (const flag of selected.flags) {
       if (!player.state.relationshipFlags.includes(flag)) player.state.relationshipFlags.push(flag);
     }
+    const bond = player.state.rivalRelationships.find(item =>
+      (selected.id === "challenge-barou" && item.rivalId === "barou") ||
+      (selected.id === "analyze-isagi" && item.rivalId === "isagi") ||
+      (selected.id === "connect-bachira" && item.rivalId === "bachira")
+    );
+    if (bond) {
+      if (selected.id === "challenge-barou") bond.rivalry = Math.min(100, bond.rivalry + 3);
+      else bond.affinity = Math.min(100, bond.affinity + (selected.id === "connect-bachira" ? 3 : 2));
+    }
     const recognitionGain = player.chapterNumber === 4
       ? selected.id === "build-link" ? 3 : selected.id === "counter-read" ? 2 : 1
       : 0;
@@ -101,7 +114,10 @@ function handle(client: Client, raw: RawData) {
       : player.state.rivalRecognition >= 1
         ? "คู่แข่งเริ่มจดจำรูปแบบการเล่นและชื่อของคุณ"
         : "คู่แข่งยังประเมินความสามารถของคุณไม่ชัดเจน";
-    send(client, "choice_result", { choiceId: selected.id, yourStoryState: player.state, result: selected.result, rivalReaction });
+    const relationshipReaction = bond
+      ? bond.rivalry > 0 ? "ความท้าทายระหว่างคุณกับ Barou เพิ่มขึ้น" : `ความเข้าใจระหว่างคุณกับ ${bond.rivalId} เพิ่มขึ้น`
+      : rivalReaction;
+    send(client, "choice_result", { choiceId: selected.id, yourStoryState: player.state, result: selected.result, rivalReaction: relationshipReaction });
     broadcast(room);
     return;
   }

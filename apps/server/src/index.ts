@@ -98,7 +98,8 @@ function handle(client: Client, raw: RawData) {
   }
   if (msg.type === "advance_chapter") {
     const target = Number(msg.chapterNumber);
-    if (!Number.isInteger(target) || target < 2 || target > 11 || target <= player.chapterNumber) {
+    if (!player.state.selectedChoiceId) { fail(client, "CHOICE_REQUIRED", "กรุณาเลือกตัวเลือกของบทนี้ก่อน"); return; }
+    if (!Number.isInteger(target) || target !== player.chapterNumber + 1 || !getStoryChapter(target)) {
       fail(client, "INVALID_CHAPTER", "หมายเลขบทถัดไปไม่ถูกต้อง");
       return;
     }

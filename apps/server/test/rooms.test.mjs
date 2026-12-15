@@ -147,4 +147,6 @@ test("players can choose independently and progress chapters separately", async 
   const fourthChoice = await second.waitFor("choice_result");
   assert.equal(fourthChoice.yourStoryState.selectedChoiceId, "counter-read");
   assert.ok(fourthChoice.yourStoryState.relationshipFlags.includes("counter-read-route"));
+  assert.equal(fourthChoice.yourStoryState.rivalRecognition, 2);
+  assert.equal(typeof fourthChoice.rivalReaction, "string");
 });

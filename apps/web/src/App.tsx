@@ -25,6 +25,7 @@ export default function App() {
 
   function selectChoice(item: StoryChoice) {
     setChoice(item);
+    setRouteFlags(current => [...new Set([...current, ...item.flags])]);
     setAttributes(current => {
       const next = { ...current };
       for (const [key, delta] of Object.entries(item.effects)) {

@@ -189,6 +189,7 @@ export default function MultiplayerPanel({ displayName, selectedChoiceId, chapte
           </div>
           <CinematicAssetPlayer
             eventId={cinematic.eventId}
+            chapterNumber={cinematic.chapterNumber}
             startedAt={cinematic.startedAt}
             isHost={room.hostPlayerId === story?.playerId}
             playbackControl={playbackControl}

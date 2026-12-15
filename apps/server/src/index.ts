@@ -1,9 +1,7 @@
 import { createServer } from "node:http";
 import { randomBytes, randomUUID } from "node:crypto";
 import { WebSocket, WebSocketServer, type RawData } from "ws";
-import { storyChapters, getStoryChapter, type StoryChoice, type PlayerStoryState } from "@ego/shared";
-
-type ChoiceId = StoryChoice["id"];
+import { storyChapters, getStoryChapter, type PlayerStoryState } from "@ego/shared";
 type Player = { playerId: string; displayName: string; connected: boolean; chapterNumber: number; state: PlayerStoryState };
 type Room = { roomId: string; hostPlayerId: string; players: Map<string, Player> };
 type Client = WebSocket & { playerId?: string; roomId?: string };

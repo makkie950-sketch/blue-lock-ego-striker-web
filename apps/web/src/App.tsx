@@ -13,6 +13,7 @@ export default function App() {
   const selectedStriker = strikerProfiles.find(item => item.id === selectedStrikerId) ?? strikerProfiles[0];
   const [attributes, setAttributes] = useState({ ego: 50, gameIq: 50, teamTrust: 50 });
   const [routeFlags, setRouteFlags] = useState<string[]>([]);
+  const [rivalRecognition, setRivalRecognition] = useState(0);
   const routeContext = routeFlags.includes("independent-route")
     ? "คู่แข่งเริ่มจับตาการเล่นแบบพึ่งพาตัวเองของคุณ และกำลังเตรียมปิดพื้นที่ที่คุณชอบใช้"
     : routeFlags.includes("observer-route")
@@ -25,6 +26,10 @@ export default function App() {
 
   function selectChoice(item: StoryChoice) {
     setChoice(item);
+    if (chapter === 3) {
+      const gain = item.id === "build-link" ? 3 : item.id === "counter-read" ? 2 : 1;
+      setRivalRecognition(value => Math.min(100, value + gain));
+    }
     setRouteFlags(current => [...new Set([...current, ...item.flags])]);
     setAttributes(current => {
       const next = { ...current };
@@ -62,6 +67,7 @@ export default function App() {
           <Stat label="EGO" value={attributes.ego} />
           <Stat label="GAME IQ" value={attributes.gameIq} />
           <Stat label="TEAM TRUST" value={attributes.teamTrust} />
+          <Stat label="RIVAL RECOGNITION" value={rivalRecognition} />
           <div className="rail-note"><span>●</span> YOUR CHOICES SHAPE YOUR ROUTE</div>
         </aside>
 
@@ -91,7 +97,7 @@ export default function App() {
               <div className="dialogue"><span>NARRATIVE UPDATE</span><p>{result.next}</p></div>
               {chapter < storyChapters.length - 1
                 ? <button className="continue-button" onClick={continueStory}>CONTINUE STORY <span>→</span></button>
-                : <div className="dialogue"><span>CHAPTER COMPLETE</span><p>คุณผ่านบททดสอบตัวอย่างทั้งสามแล้ว เส้นทางถัดไปจะถูกเพิ่มในอัปเดตเนื้อเรื่องครั้งต่อไป</p></div>}
+                : <div className="dialogue"><span>CHAPTER COMPLETE</span><p>คุณผ่านบททดสอบตัวอย่างทั้งสี่แล้ว ระดับการยอมรับจากคู่แข่งของคุณคือ {rivalRecognition}/100 และเส้นทางถัดไปจะใช้ผลการตัดสินใจนี้</p></div>}
             </section>
           )}
 

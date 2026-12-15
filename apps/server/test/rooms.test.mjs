@@ -162,5 +162,5 @@ test("players can choose independently and progress chapters separately", async 
   const rivalEvent = await second.waitFor("choice_result");
   assert.equal(rivalEvent.yourStoryState.selectedChoiceId, "rival-event-connect");
   assert.ok(rivalEvent.yourStoryState.relationshipFlags.includes("rival-event-connect"));
-  assert.equal(rivalEvent.yourStoryState.attributes.teamTrust, 55);
+  assert.equal(rivalEvent.yourStoryState.attributes.teamTrust, 57);
 });

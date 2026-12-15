@@ -4,6 +4,7 @@ type Props = {
   eventId: string;
   startedAt: number;
   onFinish: () => void;
+  isHost: boolean;
 };
 
 function useObjectUrl(file: File | null) {
@@ -23,7 +24,7 @@ function subtitleToVtt(source: string) {
   return "WEBVTT\n\n" + normalized.replace(/(\d{2}:\d{2}:\d{2}),(\d{3})/g, "$1.$2");
 }
 
-export default function CinematicAssetPlayer({ eventId, startedAt, onFinish }: Props) {
+export default function CinematicAssetPlayer({ eventId, startedAt, onFinish, isHost }: Props) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const audioRef = useRef<HTMLAudioElement>(null);
   const [videoFile, setVideoFile] = useState<File | null>(null);
@@ -98,7 +99,7 @@ export default function CinematicAssetPlayer({ eventId, startedAt, onFinish }: P
         <button className="continue-button" onClick={playSynchronized} disabled={!videoFile && !audioFile}>PLAY FROM SYNC TIME ▶</button>
       </div>
       <p className="cinematic-asset-note">ไฟล์จะเล่นจากอุปกรณ์ของแต่ละคน ไม่ได้อัปโหลดขึ้นเซิร์ฟเวอร์ ทุกคนต้องเลือกไฟล์ชุดเดียวกันเอง การกดเล่นจะชดเชยเวลาที่ผ่านไปนับจากเริ่ม Event</p>
-      <button className="cinematic-asset-end" onClick={onFinish}>END ROOM SCENE ×</button>
+      {isHost && <button className="cinematic-asset-end" onClick={onFinish}>END ROOM SCENE ×</button>}
     </div>
   );
 }

@@ -2,18 +2,18 @@
 
 A browser-based 3D multiplayer football game project.
 
-## Project structure
+## Monorepo
 
-- `apps/web` — React + TypeScript + Vite client.
-- `apps/server` — Node.js multiplayer server foundation.
+- `apps/web` — React + TypeScript + Vite browser client.
+- `apps/server` — Node.js server foundation.
 - `packages/shared` — shared types and game constants.
 
 ## Technology
 
-- React, TypeScript and Vite
-- Three.js via React Three Fiber (to be integrated in a later phase)
-- Rapier physics (to be integrated in a later phase)
-- Node.js and WebSocket multiplayer foundation
+- React 19, TypeScript and Vite
+- Three.js with React Three Fiber and Drei for the procedural 3D preview
+- Rapier physics planned for a later gameplay phase
+- Node.js multiplayer services planned for a later phase
 - Supabase integration planned for persistence and authentication
 
 ## Getting started
@@ -25,7 +25,7 @@ npm install
 npm run dev:web
 ```
 
-Run the server separately:
+Run the server foundation separately:
 
 ```bash
 npm run dev:server
@@ -33,10 +33,10 @@ npm run dev:server
 
 ## Current status
 
-Phase 1: repository scaffold. Gameplay, networking, authentication, 3D assets, voice assets and cinematic systems are not implemented yet.
+- Phase 1: monorepo scaffold created.
+- Phase 2: responsive project interface and procedural 3D field preview added.
+- Actual football controls, player models, match simulation, online multiplayer, authentication, character abilities, voice acting and synchronized cinematic systems are not implemented yet.
 
-All character models, voice recordings, sound effects and other supplied assets will be added only after the project requests the required files and specifications from the owner.
+All character models, voice recordings, sound effects and other supplied assets will be added only after the owner is asked for the required files and specifications.
 
-## Important
-
-Free hosting providers have usage limits and may change their terms. Deployment choices will be evaluated against the project's actual requirements; unlimited free hosting is not assumed.
+Free hosting providers have usage limits and may change their terms. Unlimited free hosting is not assumed.

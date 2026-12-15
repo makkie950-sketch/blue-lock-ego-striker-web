@@ -10,6 +10,8 @@ type ServerMessage = {
   yourStoryState?: StoryState;
   message?: string;
   code?: string;
+  cinematic?: { eventId: string; chapterNumber: number; startedAt: number; startedBy: string };
+  eventId?: string;
 };
 
 const socketUrl = import.meta.env.VITE_WS_URL ||
@@ -27,7 +29,8 @@ export default function MultiplayerPanel({ displayName, selectedChoiceId, chapte
   const [room, setRoom] = useState<RoomView | null>(null);
   const [roomCode, setRoomCode] = useState("");
   const [error, setError] = useState("");
-  const [story, setStory] = useState<StoryState | null>(null);\n  const [cinematic, setCinematic] = useState<ServerMessage["cinematic"] | null>(null);
+  const [story, setStory] = useState<StoryState | null>(null);
+  const [cinematic, setCinematic] = useState<ServerMessage["cinematic"] | null>(null);
 
   useEffect(() => () => socket.current?.close(), []);
 
@@ -65,20 +68,24 @@ export default function MultiplayerPanel({ displayName, selectedChoiceId, chapte
     ws.onmessage = event => {
       const message = JSON.parse(String(event.data)) as ServerMessage;
       if (message.type === "connected") setStatus("CONNECTED");
-      if (message.type === "room_joined") {\n        setCinematic(message.room?.cinematic ?? null);
+      if (message.type === "room_joined") {
+        setCinematic(message.room?.cinematic ?? null);
         setRoom(message.room ?? null);
         setStory(message.yourStoryState ?? null);
         sentChoice.current = null;
         lastSentChapter.current = 1;
         setStatus("IN ROOM");
       }
-      if (message.type === "room_update" && message.room) { setRoom(message.room); setCinematic(message.room.cinematic ?? null); }\n      if (message.type === "cinematic_started" && message.cinematic) setCinematic(message.cinematic);\n      if (message.type === "cinematic_finished") setCinematic(null);
+      if (message.type === "room_update" && message.room) { setRoom(message.room); setCinematic(message.room.cinematic ?? null); }
+      if (message.type === "cinematic_started" && message.cinematic) setCinematic(message.cinematic);
+      if (message.type === "cinematic_finished") setCinematic(null);
       if (message.type === "choice_result" || message.type === "chapter_advanced") {
         setStory(message.yourStoryState ?? null);
       }
       if (message.type === "room_left") {
         setRoom(null);
         setStory(null);
+        setCinematic(null);
         sentChoice.current = null;
         setStatus("CONNECTED");
         ws.close();
@@ -92,6 +99,7 @@ export default function MultiplayerPanel({ displayName, selectedChoiceId, chapte
     ws.onclose = () => {
       if (socket.current === ws) {
         setRoom(null);
+        setCinematic(null);
         setStatus("DISCONNECTED");
       }
     };

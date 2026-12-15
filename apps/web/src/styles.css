@@ -25,3 +25,12 @@
 .rival-bond-score{display:grid;text-align:center;min-width:48px}.rival-bond-score strong{font:900 25px "Barlow Condensed";color:#75d4ff}.rival-bond-score small{font-size:7px;letter-spacing:.15em;color:#7894aa}
 .rival-cinematic-foot{justify-content:flex-start}.rival-cinematic-foot i{height:4px;flex:1;max-width:160px;background:#1b3041;overflow:hidden}.rival-cinematic-foot i b{display:block;height:100%;background:#53bde9}.rival-barou .rival-emblem{color:#ff9b9b;border-color:#a95050;background:rgba(180,54,54,.12)}.rival-barou .rival-cinematic-top b{color:#ffaaaa}.rival-bachira .rival-emblem{color:#d7a5ff;border-color:#815aa5;background:rgba(133,70,177,.12)}.rival-bachira .rival-cinematic-top b{color:#d7a5ff}
 @media(max-width:480px){.rival-cinematic{padding:14px}.rival-cinematic-body{gap:10px}.rival-emblem{width:44px;height:44px;flex-basis:44px}.rival-cinematic-copy h2{font-size:20px}.rival-cinematic-copy p{font-size:10px}.rival-bond-score{min-width:36px}}
+
+.cinematic-sync-controls{margin-top:14px;padding:13px;border:1px solid #29445b;background:linear-gradient(110deg,rgba(29,86,119,.2),rgba(8,18,29,.8))}
+.cinematic-ready{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.cinematic-ready>div{display:grid;gap:5px}.cinematic-ready b{font:800 14px "Barlow Condensed";letter-spacing:.1em;color:#bdeaff}.cinematic-ready small{font-size:9px;line-height:1.6;color:#819ab0;max-width:330px}
+.cinematic-ready button{white-space:nowrap}.cinematic-ready button:disabled{opacity:.35;cursor:not-allowed}
+.cinematic-live{display:flex;align-items:center;gap:9px;font-size:9px;letter-spacing:.12em;color:#7ed8ff}.cinematic-live button{margin-left:auto}
+.cinematic-live-dot{width:8px;height:8px;border-radius:50%;background:#62d6ff;box-shadow:0 0 12px #62d6ff;animation:cinematicPulse 1.2s infinite}
+@keyframes cinematicPulse{50%{opacity:.35;box-shadow:0 0 3px #62d6ff}}
+@media(max-width:520px){.cinematic-ready{align-items:stretch;flex-direction:column}.cinematic-ready button{width:100%}.cinematic-live{flex-wrap:wrap}.cinematic-live button{margin-left:0}}

@@ -15,9 +15,17 @@ export default function MultiplayerPanel({ displayName, selectedChoiceId }: { di
   const [playerId, setPlayerId] = useState("");
   const [roomCode, setRoomCode] = useState("");
   const [error, setError] = useState("");
-  const [story, setStory] = useState<StoryState | null>(null);\n  const sentChoice = useRef<string | null>(null);
+  const [story, setStory] = useState<StoryState | null>(null);
+  const sentChoice = useRef<string | null>(null);
 
-  useEffect(() => () => socket.current?.close(), []);\n\n  useEffect(() => {\n    if (room && selectedChoiceId && sentChoice.current !== selectedChoiceId && socket.current?.readyState === WebSocket.OPEN) {\n      socket.current.send(JSON.stringify({ type: "choose", choiceId: selectedChoiceId }));\n      sentChoice.current = selectedChoiceId;\n    }\n  }, [room, selectedChoiceId]);
+  useEffect(() => () => socket.current?.close(), []);
+
+  useEffect(() => {
+    if (room && selectedChoiceId && sentChoice.current !== selectedChoiceId && socket.current?.readyState === WebSocket.OPEN) {
+      socket.current.send(JSON.stringify({ type: "choose", choiceId: selectedChoiceId }));
+      sentChoice.current = selectedChoiceId;
+    }
+  }, [room, selectedChoiceId]);
 
   function connect(action: "create_room" | "join_room") {
     setError("");

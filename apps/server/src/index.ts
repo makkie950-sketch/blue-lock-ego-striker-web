@@ -1,16 +1,123 @@
 import { createServer } from "node:http";
+import { randomBytes, randomUUID } from "node:crypto";
+import { WebSocket, WebSocketServer } from "ws";
+import { firstSelectionChapter, type StoryChoice, type PlayerStoryState } from "@ego/shared";
 
+type ChoiceId = StoryChoice["id"];
+type Player = { playerId: string; displayName: string; connected: boolean; state: PlayerStoryState };
+type Room = { roomId: string; hostPlayerId: string; players: Map<string, Player> };
+type Client = WebSocket & { playerId?: string; roomId?: string };
+
+const rooms = new Map<string, Room>();
+const clients = new Set<Client>();
 const port = Number(process.env.PORT ?? 3001);
+const maxPlayers = 8;
 
-const server = createServer((_request, response) => {
-  response.writeHead(200, { "content-type": "application/json; charset=utf-8" });
-  response.end(JSON.stringify({
-    name: "BLUE LOCK – EGO STRIKER WEB",
-    status: "server-foundation",
-    message: "Multiplayer services are not implemented yet."
-  }));
+const server = createServer((_req, res) => {
+  res.writeHead(200, { "content-type": "application/json; charset=utf-8", "access-control-allow-origin": "*" });
+  res.end(JSON.stringify({ name: "BLUE LOCK – EGO STRIKER WEB", status: "multiplayer-room-server", websocket: "/ws", rooms: rooms.size, persistence: "in-memory" }));
+});
+const wss = new WebSocketServer({ noServer: true });
+
+server.on("upgrade", (req, socket, head) => {
+  if (req.url !== "/ws") { socket.write("HTTP/1.1 404 Not Found\r\n\r\n"); socket.destroy(); return; }
+  wss.handleUpgrade(req, socket, head, ws => wss.emit("connection", ws, req));
 });
 
-server.listen(port, "0.0.0.0", () => {
-  console.log(`EGO STRIKER foundation server listening on :${port}`);
+function send(ws: WebSocket, type: string, data: Record<string, unknown> = {}) {
+  if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ type, ...data }));
+}
+function fail(ws: WebSocket, code: string, message: string) { send(ws, "error", { code, message }); }
+function makeCode() { return randomBytes(4).toString("hex").slice(0, 6).toUpperCase(); }
+function roomView(room: Room) {
+  return { roomId: room.roomId, hostPlayerId: room.hostPlayerId, chapterId: firstSelectionChapter.id,
+    players: [...room.players.values()].map(p => ({ playerId: p.playerId, displayName: p.displayName, connected: p.connected, hasChosen: Boolean(p.state.selectedChoiceId) })) };
+}
+function broadcast(room: Room) {
+  const view = roomView(room);
+  for (const client of clients) if (client.roomId === room.roomId) send(client, "room_update", { room: view });
+}
+function nameOf(value: unknown) { return typeof value === "string" && value.trim() ? value.trim().slice(0, 20) : "STRIKER"; }
+function current(client: Client) {
+  const room = client.roomId ? rooms.get(client.roomId) : undefined;
+  const player = room && client.playerId ? room.players.get(client.playerId) : undefined;
+  return { room, player };
+}
+function newPlayer(displayName: unknown): Player {
+  const playerId = randomUUID();
+  return { playerId, displayName: nameOf(displayName), connected: true,
+    state: { playerId, chapterId: firstSelectionChapter.id, attributes: { ego: 50, gameIq: 50, teamTrust: 50 }, relationshipFlags: [] } };
+}
+function clientsHasPlayer(room: Room, playerId: string) {
+  return [...clients].some(c => c.roomId === room.roomId && c.playerId === playerId);
+}
+function handle(client: Client, raw: WebSocket.RawData) {
+  let msg: any;
+  try { msg = JSON.parse(raw.toString()); } catch { fail(client, "INVALID_JSON", "ข้อมูลที่ส่งมาไม่ใช่ JSON"); return; }
+  if (!msg || typeof msg.type !== "string") { fail(client, "INVALID_MESSAGE", "ไม่พบประเภทคำสั่ง"); return; }
+
+  if (msg.type === "create_room" || msg.type === "join_room") {
+    if (client.roomId) { fail(client, "ALREADY_IN_ROOM", "คุณอยู่ในห้องแล้ว"); return; }
+    let room: Room | undefined;
+    if (msg.type === "create_room") {
+      let code = makeCode(); while (rooms.has(code)) code = makeCode();
+      const player = newPlayer(msg.displayName);
+      room = { roomId: code, hostPlayerId: player.playerId, players: new Map([[player.playerId, player]]) };
+      rooms.set(code, room);
+    } else {
+      const code = typeof msg.roomId === "string" ? msg.roomId.trim().toUpperCase() : "";
+      room = rooms.get(code);
+      if (!room) { fail(client, "ROOM_NOT_FOUND", "ไม่พบห้องนี้"); return; }
+      if (room.players.size >= maxPlayers) { fail(client, "ROOM_FULL", "ห้องนี้มีผู้เล่นครบแล้ว"); return; }
+      const player = newPlayer(msg.displayName);
+      room.players.set(player.playerId, player);
+    }
+    const player = [...room.players.values()].find(p => p.connected && !clientsHasPlayer(room!, p.playerId));
+    if (!player) { fail(client, "JOIN_FAILED", "ไม่สามารถเข้าห้องได้"); return; }
+    client.roomId = room.roomId; client.playerId = player.playerId;
+    send(client, "room_joined", { playerId: player.playerId, room: roomView(room), yourStoryState: player.state });
+    broadcast(room);
+    return;
+  }
+
+  const { room, player } = current(client);
+  if (!room || !player) { fail(client, "NOT_IN_ROOM", "กรุณาสร้างหรือเข้าร่วมห้องก่อน"); return; }
+  if (msg.type === "choose") {
+    const selected = firstSelectionChapter.choices.find(c => c.id === msg.choiceId);
+    if (!selected) { fail(client, "INVALID_CHOICE", "ไม่พบตัวเลือกนี้"); return; }
+    if (player.state.selectedChoiceId) { fail(client, "CHOICE_LOCKED", "คุณเลือกไปแล้วในบทนี้"); return; }
+    const choiceId = selected.id as ChoiceId;
+    player.state.selectedChoiceId = choiceId;
+    if (choiceId === "ego") { player.state.attributes.ego += 2; player.state.attributes.teamTrust -= 1; player.state.relationshipFlags.push("independent-route"); }
+    if (choiceId === "read") { player.state.attributes.gameIq += 2; player.state.attributes.teamTrust += 1; player.state.relationshipFlags.push("observer-route"); }
+    if (choiceId === "team") { player.state.attributes.teamTrust += 2; player.state.attributes.ego += 1; player.state.relationshipFlags.push("cooperation-route"); }
+    send(client, "choice_result", { choiceId, yourStoryState: player.state });
+    broadcast(room);
+    return;
+  }
+  if (msg.type === "get_room") { send(client, "room_update", { room: roomView(room), yourStoryState: player.state }); return; }
+  if (msg.type === "leave_room") {
+    room.players.delete(player.playerId); client.roomId = undefined; client.playerId = undefined; send(client, "room_left");
+    if (!room.players.size) rooms.delete(room.roomId);
+    else { if (room.hostPlayerId === player.playerId) room.hostPlayerId = room.players.keys().next().value!; broadcast(room); }
+    return;
+  }
+  fail(client, "UNKNOWN_ACTION", "ไม่รู้จักคำสั่งนี้");
+}
+wss.on("connection", socket => {
+  const client = socket as Client; clients.add(client);
+  send(client, "connected", { protocolVersion: 1, maxPlayersPerRoom: maxPlayers });
+  client.on("message", raw => handle(client, raw));
+  client.on("close", () => {
+    clients.delete(client);
+    const { room, player } = current(client);
+    if (!room || !player) return;
+    player.connected = false;
+    if (room.hostPlayerId === player.playerId) {
+      const next = [...room.players.values()].find(p => p.connected);
+      if (next) room.hostPlayerId = next.playerId;
+    }
+    broadcast(room);
+  });
 });
+server.listen(port, "0.0.0.0", () => console.log(`EGO STRIKER multiplayer server listening on :${port}`));

@@ -34,6 +34,15 @@ export default function App() {
       : strongestBond[0] === "isagi" ? "RIVAL EVENT · Isagi ต้องการทดสอบว่าความเข้าใจในวิธีคิดของกันและกันจะช่วยให้คุณปรับตัวได้จริงหรือไม่"
       : "RIVAL EVENT · Bachira ต้องการทดลองจังหวะใหม่กับคุณ แต่เขาจะดูว่าคุณกล้าตอบสนองต่อความคิดที่คาดเดาไม่ได้แค่ไหน"
     : "RIVAL EVENT · ยังไม่มีคู่แข่งคนใดที่คุณสร้างสายสัมพันธ์ชัดเจน นี่คือโอกาสกำหนดทิศทางความสัมพันธ์ครั้งแรก";
+  const rivalEventProfile = strongestBond && (strongestBond[1].affinity + strongestBond[1].rivalry) > 0
+    ? {
+        id: strongestBond[0],
+        name: strongestBond[0] === "barou" ? "SHOEI BAROU" : strongestBond[0] === "isagi" ? "YOICHI ISAGI" : "MEGURU BACHIRA",
+        type: strongestBond[0] === "barou" ? "DIRECT RIVALRY" : strongestBond[0] === "isagi" ? "TACTICAL RECOGNITION" : "CREATIVE BOND",
+        score: strongestBond[1].affinity + strongestBond[1].rivalry,
+        line: strongestBond[0] === "barou" ? "“อย่าคิดว่าคำท้าของนายจะทำให้ฉันยอมรับง่าย ๆ”" : strongestBond[0] === "isagi" ? "“ฉันอยากเห็นว่านายจะอ่านสถานการณ์นี้ต่างจากฉันยังไง”" : "“มาลองสร้างจังหวะที่ไม่มีใครคาดเดาได้กันเถอะ!”"
+      }
+    : { id: "unknown", name: "UNDECIDED RIVAL", type: "FIRST IMPRESSION", score: 0, line: "“แสดงให้เห็นก่อนว่านายเป็นผู้เล่นแบบไหน”" };
   const result = useMemo(() => choice?.result ?? null, [choice]);
 
   function selectChoice(item: StoryChoice) {
@@ -94,6 +103,18 @@ export default function App() {
             <div className="cinematic-content"><span className="scene-tag">{activeChapter.episode}</span><div className="cinematic-title">AWAKEN<br/><em>YOUR EGO.</em></div><p>BLUE LOCK — FIRST SELECTION</p></div>
             <div className="cinematic-side">STRIKER<br/>PROJECT<br/><b>{String(chapter + 1).padStart(3, "0")}</b></div>
           </section>
+
+          {chapter === 5 && (
+            <section className={`rival-cinematic rival-${rivalEventProfile.id}`} aria-live="polite">
+              <div className="rival-cinematic-top"><span>SYNCED STORY EVENT · EPISODE 06</span><b>{rivalEventProfile.type}</b></div>
+              <div className="rival-cinematic-body">
+                <div className="rival-emblem">{rivalEventProfile.name.split(" ").map(part => part[0]).join("")}</div>
+                <div className="rival-cinematic-copy"><small>YOUR ENCOUNTER</small><h2>{rivalEventProfile.name}</h2><p>{rivalEventProfile.line}</p></div>
+                <div className="rival-bond-score"><strong>{rivalEventProfile.score}</strong><small>BOND</small></div>
+              </div>
+              <div className="rival-cinematic-foot"><span>RELATIONSHIP TRACE</span><i><b style={{ width: Math.min(100, rivalEventProfile.score * 10) + "%" }} /></i><small>{rivalEventProfile.score > 0 ? "PAST CHOICES DETECTED" : "NO PRIOR BOND"}</small></div>
+            </section>
+          )}
 
           {!showResult ? (
             <section className="decision-panel">

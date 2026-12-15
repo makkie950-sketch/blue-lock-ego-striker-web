@@ -149,4 +149,10 @@ test("players can choose independently and progress chapters separately", async 
   assert.ok(fourthChoice.yourStoryState.relationshipFlags.includes("counter-read-route"));
   assert.equal(fourthChoice.yourStoryState.rivalRecognition, 2);
   assert.equal(typeof fourthChoice.rivalReaction, "string");
+  second.send("advance_chapter", { chapterNumber: 5 });
+  const fifthChapter = await second.waitFor("chapter_advanced");
+  assert.equal(fifthChapter.yourStoryState.chapterId, "first-selection-rival-bonds");
+  second.send("choose", { choiceId: "connect-bachira" });
+  const bondChoice = await second.waitFor("choice_result");
+  assert.equal(bondChoice.yourStoryState.rivalRelationships.find(item => item.rivalId === "bachira").affinity, 3);
 });

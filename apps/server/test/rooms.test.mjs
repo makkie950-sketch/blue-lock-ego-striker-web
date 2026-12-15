@@ -118,7 +118,7 @@ test("players can choose independently and progress chapters separately", async 
 
   first.send("advance_chapter", { chapterNumber: 2 });
   const firstAdvanced = await first.waitFor("chapter_advanced");
-  assert.equal(firstAdvanced.yourStoryState.chapterId, "first-selection-chapter-2");
+  assert.equal(firstAdvanced.yourStoryState.chapterId, "first-selection-reading");
   assert.equal(firstAdvanced.yourStoryState.selectedChoiceId, undefined);
 
   const roster = await second.waitFor("room_update", message =>
@@ -129,8 +129,9 @@ test("players can choose independently and progress chapters separately", async 
 
   second.send("advance_chapter", { chapterNumber: 2 });
   await second.waitFor("chapter_advanced");
-  second.send("choose", { choiceId: "read" });
+  second.send("choose", { choiceId: "adapt" });
   const secondNextChoice = await second.waitFor("choice_result");
   assert.equal(secondNextChoice.yourStoryState.selectedChoiceId, "adapt");
-  assert.equal(secondNextChoice.yourStoryState.attributes.gameIq, 52);\n  assert.equal(secondNextChoice.yourStoryState.attributes.teamTrust, 53);
+  assert.equal(secondNextChoice.yourStoryState.attributes.gameIq, 52);
+  assert.equal(secondNextChoice.yourStoryState.attributes.teamTrust, 53);
 });

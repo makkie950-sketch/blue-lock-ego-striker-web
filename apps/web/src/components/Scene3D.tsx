@@ -65,8 +65,8 @@ function Field() {
         <planeGeometry args={[14.4, 24.4]} />
         <meshStandardMaterial color="#1b704d" roughness={1} />
       </mesh>
-      <Line points={[[-7.2, 0.025, -12.2], [7.2, 0.025, -12.2], [7.2, 0.025, 12.2], [-7.2, 0.025, 12.2], [-7.2, 0.025, -12.2]]} color={line} lineWidth={1.4} />
-      <Line points={[[-7.2, 0.03, 0], [7.2, 0.03, 0]]} color={line} lineWidth={1.2} />
+      <Line points={([[-7.2, 0.025, -12.2], [7.2, 0.025, -12.2], [7.2, 0.025, 12.2], [-7.2, 0.025, 12.2], [-7.2, 0.025, -12.2]] as [number, number, number][])} color={line} lineWidth={1.4} />
+      <Line points={([[-7.2, 0.03, 0], [7.2, 0.03, 0]] as [number, number, number][])} color={line} lineWidth={1.2} />
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.035, 0]}>
         <ringGeometry args={[2.05, 2.09, 64]} />
         <meshBasicMaterial color={line} side={THREE.DoubleSide} />

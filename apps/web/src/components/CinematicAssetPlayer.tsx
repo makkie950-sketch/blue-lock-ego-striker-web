@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 
 type Props = {
   eventId: string;
+  chapterNumber: number;
   startedAt: number;
   onFinish: () => void;
   isHost: boolean;
@@ -26,15 +27,68 @@ function subtitleToVtt(source: string) {
   return "WEBVTT\n\n" + normalized.replace(/(\d{2}:\d{2}:\d{2}),(\d{3})/g, "$1.$2");
 }
 
-export default function CinematicAssetPlayer({ eventId, startedAt, onFinish, isHost, playbackControl, onPlaybackControl }: Props) {
+
+function openSceneAssetDb(): Promise<IDBDatabase> {
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open("blue-lock-ego-scenes", 1);
+    request.onupgradeneeded = () => {
+      if (!request.result.objectStoreNames.contains("assets")) request.result.createObjectStore("assets");
+    };
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+}
+
+async function readSceneAssets(chapterNumber: number): Promise<{ videoFile: File | null; audioFile: File | null; subtitleFile: File | null }> {
+  const db = await openSceneAssetDb();
+  return new Promise((resolve, reject) => {
+    const request = db.transaction("assets", "readonly").objectStore("assets").get(String(chapterNumber));
+    request.onsuccess = () => {
+      const data = request.result as { videoFile?: File; audioFile?: File; subtitleFile?: File } | undefined;
+      resolve({ videoFile: data?.videoFile ?? null, audioFile: data?.audioFile ?? null, subtitleFile: data?.subtitleFile ?? null });
+      db.close();
+    };
+    request.onerror = () => { db.close(); reject(request.error); };
+  });
+}
+
+async function writeSceneAssets(chapterNumber: number, assets: { videoFile: File | null; audioFile: File | null; subtitleFile: File | null }) {
+  const db = await openSceneAssetDb();
+  return new Promise<void>((resolve, reject) => {
+    const transaction = db.transaction("assets", "readwrite");
+    transaction.objectStore("assets").put(assets, String(chapterNumber));
+    transaction.oncomplete = () => { db.close(); resolve(); };
+    transaction.onerror = () => { db.close(); reject(transaction.error); };
+  });
+}
+
+export default function CinematicAssetPlayer({ eventId, chapterNumber, startedAt, onFinish, isHost, playbackControl, onPlaybackControl }: Props) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const audioRef = useRef<HTMLAudioElement>(null);
   const [videoFile, setVideoFile] = useState<File | null>(null);
   const [audioFile, setAudioFile] = useState<File | null>(null);
   const [subtitleFile, setSubtitleFile] = useState<File | null>(null);
   const [subtitleUrl, setSubtitleUrl] = useState("");
+  const [assetsLoaded, setAssetsLoaded] = useState(false);
   const videoUrl = useObjectUrl(videoFile);
   const audioUrl = useObjectUrl(audioFile);
+
+  useEffect(() => {
+    let active = true;
+    readSceneAssets(chapterNumber).then(assets => {
+      if (!active) return;
+      setVideoFile(assets.videoFile);
+      setAudioFile(assets.audioFile);
+      setSubtitleFile(assets.subtitleFile);
+      setAssetsLoaded(true);
+    }).catch(() => { if (active) setAssetsLoaded(true); });
+    return () => { active = false; };
+  }, [chapterNumber]);
+
+  useEffect(() => {
+    if (!assetsLoaded) return;
+    void writeSceneAssets(chapterNumber, { videoFile, audioFile, subtitleFile }).catch(() => undefined);
+  }, [assetsLoaded, chapterNumber, videoFile, audioFile, subtitleFile]);
 
   useEffect(() => {
     if (!subtitleFile) { setSubtitleUrl(""); return; }
@@ -79,7 +133,7 @@ export default function CinematicAssetPlayer({ eventId, startedAt, onFinish, isH
   return (
     <div className="cinematic-asset-player">
       <div className="cinematic-asset-heading">
-        <span>LOCAL CINEMATIC ASSETS</span>
+        <span>SCENE {String(chapterNumber).padStart(2, "0")} · LOCAL ASSET LIBRARY</span>
         <small>EVENT {eventId.slice(0, 8).toUpperCase()}</small>
       </div>
       <div className="cinematic-asset-inputs">
@@ -97,7 +151,7 @@ export default function CinematicAssetPlayer({ eventId, startedAt, onFinish, isH
       )}
       {audioUrl && <audio ref={audioRef} src={audioUrl} controls preload="metadata" />}
       <div className="cinematic-asset-actions">
-        <span>{videoFile || audioFile ? "ASSETS READY · LOCAL DEVICE" : "WAITING FOR YOUR ASSETS"}</span>
+        <span>{!assetsLoaded ? "LOADING SAVED ASSETS…" : videoFile || audioFile || subtitleFile ? "ASSETS SAVED · THIS DEVICE" : "WAITING FOR YOUR ASSETS"}</span>
         <button className="continue-button" onClick={() => { const position = Math.max(0, (Date.now() - startedAt) / 1000); applyControl("play", position); if (isHost) onPlaybackControl("play", position); }} disabled={!videoFile && !audioFile}>PLAY FROM SYNC TIME ▶</button>
         {isHost && <><button className="cinematic-transport-button" onClick={() => { const position = videoRef.current?.currentTime ?? audioRef.current?.currentTime ?? 0; applyControl("pause", position); onPlaybackControl("pause", position); }}>PAUSE ALL</button><button className="cinematic-transport-button" onClick={() => { const position = (videoRef.current?.currentTime ?? audioRef.current?.currentTime ?? 0) + 10; applyControl("seek", position); onPlaybackControl("seek", position); }}>SEEK +10s</button></>}
       </div>

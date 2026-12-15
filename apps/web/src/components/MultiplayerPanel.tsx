@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import CinematicAssetPlayer from "./CinematicAssetPlayer";
 
 type RoomPlayer = { playerId: string; displayName: string; connected: boolean; chapterNumber: number; hasChosen: boolean };
 type RoomView = { roomId: string; hostPlayerId: string; players: RoomPlayer[]; cinematic?: { eventId: string; chapterNumber: number; startedAt: number; startedBy: string } | null };
@@ -182,6 +183,12 @@ export default function MultiplayerPanel({ displayName, selectedChoiceId, chapte
             <p>ทุกการตัดสินใจนำผู้เล่นมาสู่จุดนี้<br/>ฉากเหตุการณ์ของห้องเริ่มต้นแล้ว</p>
             <div className="room-cinematic-sync"><span className="cinematic-live-dot" /> EVENT SIGNAL RECEIVED</div>
           </div>
+          <CinematicAssetPlayer
+            eventId={cinematic.eventId}
+            startedAt={cinematic.startedAt}
+            isHost={room.hostPlayerId === story?.playerId}
+            onFinish={() => socket.current?.send(JSON.stringify({ type: "finish_cinematic" }))}
+          />
           <div className="room-cinematic-footer">
             <span>EVENT ID · {cinematic.eventId.slice(0, 8).toUpperCase()}</span>
             <span>STARTED BY · {room.players.find(player => player.playerId === cinematic.startedBy)?.displayName ?? "ROOM HOST"}</span>

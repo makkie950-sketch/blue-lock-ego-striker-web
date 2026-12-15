@@ -77,22 +77,6 @@ export default function CinematicAssetPlayer({ eventId, startedAt, onFinish, isH
     applyControl(playbackControl.action, position);
   }, [playbackControl, eventId]);
 
-  async function playSynchronized() {
-    const offset = Math.max(0, (Date.now() - startedAt) / 1000);
-    const video = videoRef.current;
-    const audio = audioRef.current;
-    if (video) {
-      video.currentTime = Number.isFinite(video.duration) ? Math.min(offset, Math.max(0, video.duration - 0.1)) : offset;
-      if (audioFile) video.muted = true;
-    }
-    if (audio) audio.currentTime = Number.isFinite(audio.duration) ? Math.min(offset, Math.max(0, audio.duration - 0.1)) : offset;
-    try {
-      await Promise.all([video?.play(), audio?.play()].filter(Boolean));
-    } catch {
-      // Browsers may block playback until the user presses the sync button again.
-    }
-  }
-
   return (
     <div className="cinematic-asset-player">
       <div className="cinematic-asset-heading">

@@ -1,7 +1,7 @@
 import { createServer } from "node:http";
 import { randomBytes, randomUUID } from "node:crypto";
 import { WebSocket, WebSocketServer, type RawData } from "ws";
-import { firstSelectionChapter, type StoryChoice, type PlayerStoryState } from "@ego/shared";
+import { storyChapters, getStoryChapter, type StoryChoice, type PlayerStoryState } from "@ego/shared";
 
 type ChoiceId = StoryChoice["id"];
 type Player = { playerId: string; displayName: string; connected: boolean; chapterNumber: number; state: PlayerStoryState };
@@ -46,7 +46,7 @@ function current(client: Client) {
 function newPlayer(displayName: unknown): Player {
   const playerId = randomUUID();
   return { playerId, displayName: nameOf(displayName), connected: true, chapterNumber: 1,
-    state: { playerId, chapterId: firstSelectionChapter.id, attributes: { ego: 50, gameIq: 50, teamTrust: 50 }, relationshipFlags: [] } };
+    state: { playerId, chapterId: storyChapters[0].id, attributes: { ego: 50, gameIq: 50, teamTrust: 50 }, relationshipFlags: [] } };
 }
 function clientsHasPlayer(room: Room, playerId: string) {
   return [...clients].some(c => c.roomId === room.roomId && c.playerId === playerId);
@@ -83,14 +83,16 @@ function handle(client: Client, raw: RawData) {
   const { room, player } = current(client);
   if (!room || !player) { fail(client, "NOT_IN_ROOM", "กรุณาสร้างหรือเข้าร่วมห้องก่อน"); return; }
   if (msg.type === "choose") {
-    const selected = firstSelectionChapter.choices.find(c => c.id === msg.choiceId);
+    const activeChapter = getStoryChapter(player.chapterNumber);\n    const selected = activeChapter?.choices.find(c => c.id === msg.choiceId);
     if (!selected) { fail(client, "INVALID_CHOICE", "ไม่พบตัวเลือกนี้"); return; }
     if (player.state.selectedChoiceId) { fail(client, "CHOICE_LOCKED", "คุณเลือกไปแล้วในบทนี้"); return; }
-    const choiceId = selected.id as ChoiceId;
-    player.state.selectedChoiceId = choiceId;
-    if (choiceId === "ego") { player.state.attributes.ego += 2; player.state.attributes.teamTrust -= 1; player.state.relationshipFlags.push("independent-route"); }
-    if (choiceId === "read") { player.state.attributes.gameIq += 2; player.state.attributes.teamTrust += 1; player.state.relationshipFlags.push("observer-route"); }
-    if (choiceId === "team") { player.state.attributes.teamTrust += 2; player.state.attributes.ego += 1; player.state.relationshipFlags.push("cooperation-route"); }
+    player.state.selectedChoiceId = selected.id;
+    for (const [attribute, delta] of Object.entries(selected.effects)) {
+      player.state.attributes[attribute] = (player.state.attributes[attribute] ?? 0) + delta;
+    }
+    for (const flag of selected.flags) {
+      if (!player.state.relationshipFlags.includes(flag)) player.state.relationshipFlags.push(flag);
+    }
     send(client, "choice_result", { choiceId, yourStoryState: player.state });
     broadcast(room);
     return;
@@ -102,7 +104,7 @@ function handle(client: Client, raw: RawData) {
       return;
     }
     player.chapterNumber = target;
-    player.state.chapterId = `first-selection-chapter-${target}`;
+    player.state.chapterId = getStoryChapter(target)!.id;
     delete player.state.selectedChoiceId;
     send(client, "chapter_advanced", { chapterNumber: target, yourStoryState: player.state });
     broadcast(room);

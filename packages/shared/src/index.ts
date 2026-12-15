@@ -28,6 +28,7 @@ export type PlayerStoryState = {
   selectedChoiceId?: string;
   attributes: Record<string, number>;
   relationshipFlags: string[];
+  rivalRecognition: number;
 };
 
 export type StoryRoomPlayer = {

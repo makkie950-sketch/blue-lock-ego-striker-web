@@ -14,6 +14,7 @@ export default function App() {
   const [attributes, setAttributes] = useState({ ego: 50, gameIq: 50, teamTrust: 50 });
   const [routeFlags, setRouteFlags] = useState<string[]>([]);
   const [rivalRecognition, setRivalRecognition] = useState(0);
+  const [rivalRelationships, setRivalRelationships] = useState({ barou: { affinity: 0, rivalry: 0 }, isagi: { affinity: 0, rivalry: 0 }, bachira: { affinity: 0, rivalry: 0 } });
   const routeContext = routeFlags.includes("independent-route")
     ? "คู่แข่งเริ่มจับตาการเล่นแบบพึ่งพาตัวเองของคุณ และกำลังเตรียมปิดพื้นที่ที่คุณชอบใช้"
     : routeFlags.includes("observer-route")
@@ -22,10 +23,19 @@ export default function App() {
         ? "คู่แข่งเริ่มจับทางการประสานงานของคุณ และพยายามตัดความเชื่อมโยงระหว่างผู้เล่น"
         : "คู่แข่งกำลังวิเคราะห์จุดแข็งจากการตัดสินใจที่ผ่านมา เพื่อหาวิธีหยุดคุณ";
   const activeChapter = storyChapters[chapter];
+  const strongestBond = Object.entries(rivalRelationships).sort((a, b) => (b[1].affinity + b[1].rivalry) - (a[1].affinity + a[1].rivalry))[0];
+  const chapterFiveContext = strongestBond && (strongestBond[1].affinity + strongestBond[1].rivalry) > 0
+    ? strongestBond[0] === "barou" ? "Barou ไม่ลืมคำท้าของคุณ เขามองคุณเป็นคู่แข่งโดยตรงและรอพิสูจน์ว่าใครเหนือกว่า"
+      : strongestBond[0] === "isagi" ? "Isagi เริ่มเข้าใจวิธีคิดของคุณ เขาต้องการทดสอบว่ามุมมองของคุณจะรับมือกับสถานการณ์ใหม่ได้หรือไม่"
+      : "Bachira เริ่มเปิดใจร่วมสร้างจังหวะกับคุณ แต่เขายังต้องการเห็นว่าคุณจะตอบสนองต่อความคิดสร้างสรรค์ได้แค่ไหน"
+    : "Barou, Isagi และ Bachira ต่างกำลังประเมินคุณ เลือกคนที่คุณต้องการสร้างความสัมพันธ์หรือการแข่งขันด้วย";
   const result = useMemo(() => choice?.result ?? null, [choice]);
 
   function selectChoice(item: StoryChoice) {
     setChoice(item);
+    if (item.id === "challenge-barou") setRivalRelationships(current => ({ ...current, barou: { ...current.barou, rivalry: Math.min(100, current.barou.rivalry + 3) } }));
+    if (item.id === "analyze-isagi") setRivalRelationships(current => ({ ...current, isagi: { ...current.isagi, affinity: Math.min(100, current.isagi.affinity + 2) } }));
+    if (item.id === "connect-bachira") setRivalRelationships(current => ({ ...current, bachira: { ...current.bachira, affinity: Math.min(100, current.bachira.affinity + 3) } }));
     if (chapter === 3) {
       const gain = item.id === "build-link" ? 3 : item.id === "counter-read" ? 2 : 1;
       setRivalRecognition(value => Math.min(100, value + gain));
@@ -68,6 +78,7 @@ export default function App() {
           <Stat label="GAME IQ" value={attributes.gameIq} />
           <Stat label="TEAM TRUST" value={attributes.teamTrust} />
           <Stat label="RIVAL RECOGNITION" value={rivalRecognition} />
+          <div className="rival-mini"><span>RIVAL RELATIONSHIPS</span><small>BAROU · RIVALRY {rivalRelationships.barou.rivalry}</small><small>ISAGI · BOND {rivalRelationships.isagi.affinity}</small><small>BACHIRA · BOND {rivalRelationships.bachira.affinity}</small></div>
           <div className="rail-note"><span>●</span> YOUR CHOICES SHAPE YOUR ROUTE</div>
         </aside>
 
@@ -82,8 +93,8 @@ export default function App() {
           {!showResult ? (
             <section className="decision-panel">
               <div className="scene-heading"><span className="scene-number">{String(chapter + 1).padStart(2, "0")}</span><div><div className="eyebrow">CURRENT SCENARIO</div><h2>{activeChapter.title}</h2></div></div>
-              <p className="story-text">{chapter === 3 ? routeContext : activeChapter.description}</p>
-              <div className="dialogue"><span>PROJECT DIRECTIVE</span><p>“{chapter === 3 ? "คู่แข่งอ่านรูปแบบเดิมของนายออกแล้ว จงเลือกว่าจะตอบโต้ด้วยวิธีไหน" : activeChapter.dialogue}”</p></div>
+              <p className="story-text">{chapter === 3 ? routeContext : chapter === 4 ? chapterFiveContext : activeChapter.description}</p>
+              <div className="dialogue"><span>PROJECT DIRECTIVE</span><p>“{chapter === 3 ? "คู่แข่งอ่านรูปแบบเดิมของนายออกแล้ว จงเลือกว่าจะตอบโต้ด้วยวิธีไหน" : chapter === 4 ? "เลือกว่าจะสร้างความเข้าใจหรือประกาศการแข่งขันกับใคร" : activeChapter.dialogue}”</p></div>
               <div className="choice-heading"><span>MAKE YOUR DECISION</span><small>เลือกได้หนึ่งข้อ · ผลลัพธ์จะส่งผลต่อค่าสถานะของคุณ</small></div>
               <div className="choice-list">
                 {activeChapter.choices.map((item, index) => <button className="choice-card" key={item.id} onClick={() => selectChoice(item)}><span className="choice-letter">{String.fromCharCode(65 + index)}</span><span className="choice-copy"><b>{item.title}</b><small>{item.description}</small></span><span className="choice-arrow">↗</span></button>)}
@@ -97,7 +108,7 @@ export default function App() {
               <div className="dialogue"><span>NARRATIVE UPDATE</span><p>{result.next}</p></div>
               {chapter < storyChapters.length - 1
                 ? <button className="continue-button" onClick={continueStory}>CONTINUE STORY <span>→</span></button>
-                : <div className="dialogue"><span>CHAPTER COMPLETE</span><p>คุณผ่านบททดสอบตัวอย่างทั้งสี่แล้ว ระดับการยอมรับจากคู่แข่งของคุณคือ {rivalRecognition}/100 และเส้นทางถัดไปจะใช้ผลการตัดสินใจนี้</p></div>}
+                : <div className="dialogue"><span>CHAPTER COMPLETE</span><p>คุณผ่านบททดสอบตัวอย่างทั้งห้าแล้ว ระดับการยอมรับจากคู่แข่งของคุณคือ {rivalRecognition}/100 และเส้นทางถัดไปจะใช้ผลการตัดสินใจนี้</p></div>}
             </section>
           )}
 

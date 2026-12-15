@@ -22,6 +22,8 @@ export type StoryChapter = {
   choices: StoryChoice[];
 };
 
+export type RivalRelationship = { rivalId: string; affinity: number; rivalry: number; };
+
 export type PlayerStoryState = {
   playerId: string;
   chapterId: string;
@@ -29,6 +31,7 @@ export type PlayerStoryState = {
   attributes: Record<string, number>;
   relationshipFlags: string[];
   rivalRecognition: number;
+  rivalRelationships: RivalRelationship[];
 };
 
 export type StoryRoomPlayer = {
@@ -90,6 +93,20 @@ export const storyChapters: StoryChapter[] = [
       { id: "counter-read", title: "เปลี่ยนรูปแบบเพื่อหลอกการคาดการณ์", description: "ใช้ข้อมูลที่สังเกตได้เพื่อสร้างจังหวะที่คู่แข่งไม่คาดคิด", effects: { gameIq: 2, ego: 1 }, flags: ["counter-read-route"], result: { title: "คุณตอบโต้ด้วยการอ่านเกม", body: "คุณสังเกตว่าคู่แข่งกำลังรอรูปแบบเดิม ก่อนเปลี่ยนจังหวะและสร้างทางเลือกใหม่ การปรับตัวทำให้พวกเขาต้องเริ่มวิเคราะห์คุณอีกครั้ง", next: "คู่แข่งคนนี้จะจับตาการเปลี่ยนจังหวะของคุณในบทต่อไป" } },
       { id: "own-weapon", title: "ยกระดับอาวุธหลักให้เฉียบคมกว่าเดิม", description: "ยอมรับว่าคู่แข่งรู้จุดแข็งของคุณ แล้วพัฒนามันให้รับมือได้ยากขึ้น", effects: { ego: 2 }, flags: ["weapon-mastery-route"], result: { title: "คุณเลือกพัฒนาอาวุธให้ถึงขีดสุด", body: "แทนที่จะหนีจากจุดแข็ง คุณฝึกใช้มันในสถานการณ์ที่ยากกว่าเดิม คู่แข่งอาจรู้ว่าคุณถนัดอะไร แต่ยังหยุดคุณไม่ได้ง่าย ๆ", next: "การรักษาความเฉียบคมของอาวุธจะเป็นบททดสอบสำคัญต่อไป" } },
       { id: "build-link", title: "สร้างจังหวะใหม่ร่วมกับผู้เล่นที่ไว้ใจ", description: "เปลี่ยนความสัมพันธ์และความเข้าใจให้กลายเป็นทางเลือกที่คู่แข่งคาดไม่ถึง", effects: { teamTrust: 2, gameIq: 1 }, flags: ["rival-link-route"], result: { title: "คุณสร้างทางเลือกผ่านความเข้าใจ", body: "คุณใช้ความเข้าใจระหว่างผู้เล่นสร้างรูปแบบใหม่ที่คู่แข่งยังไม่มีข้อมูล การร่วมมือครั้งนี้เปิดโอกาสให้คุณแสดงอีโก้ในมุมที่ต่างออกไป", next: "ผู้เล่นที่ร่วมทางอาจกลายเป็นทั้งพันธมิตรและคู่แข่งในอนาคต" } }
+    ]
+  }
+  ,
+  {
+    id: "first-selection-rival-bonds",
+    title: "บททดสอบที่ห้า: สายสัมพันธ์และศัตรู",
+    episode: "EPISODE 05 · RIVAL BONDS",
+    sceneTitle: "WHO WILL YOU FACE?",
+    description: "หลังการทดสอบที่ผ่านมา ผู้เล่นสามคนเริ่มมีท่าทีต่อคุณแตกต่างกัน บางคนต้องการท้าทาย บางคนสนใจวิธีคิด และบางคนอาจร่วมมือกับคุณได้",
+    dialogue: "คู่แข่งไม่ใช่แค่กำแพงขวางทาง แต่เป็นกระจกที่สะท้อนตัวตนของนาย เลือกว่าจะเผชิญหน้ากับใคร",
+    choices: [
+      { id: "challenge-barou", title: "ประกาศท้าทาย Shoei Barou", description: "เผชิญหน้ากับอีโก้ที่ไม่ยอมก้มหัวให้ใคร ยอมรับการแข่งขันโดยตรง", effects: { ego: 2, teamTrust: -1 }, flags: ["barou-rivalry"], result: { title: "ราชาได้รับคำท้า", body: "Barou มองคุณเป็นคู่แข่งที่ต้องเอาชนะ เขาไม่ยอมรับคำพูดง่าย ๆ แต่จะจดจำการท้าทายครั้งนี้", next: "การแข่งขันระหว่างคุณกับ Barou จะเข้มข้นขึ้นเมื่อเส้นทางมาบรรจบกัน" } },
+      { id: "analyze-isagi", title: "แลกเปลี่ยนมุมมองกับ Yoichi Isagi", description: "ทดสอบวิธีอ่านเกมของคุณกับผู้เล่นที่มองเห็นภาพรวมของสนาม", effects: { gameIq: 2, teamTrust: 1 }, flags: ["isagi-understanding"], result: { title: "สองมุมมองเริ่มเชื่อมกัน", body: "Isagi สนใจวิธีคิดของคุณ การแลกเปลี่ยนข้อมูลทำให้ทั้งสองฝ่ายเริ่มเข้าใจวิธีอ่านเกมของกันและกัน", next: "ความเข้าใจนี้อาจกลายเป็นทั้งความได้เปรียบและการแข่งขันทางความคิด" } },
+      { id: "connect-bachira", title: "เปิดโอกาสร่วมสร้างจังหวะกับ Meguru Bachira", description: "ยอมรับความคิดสร้างสรรค์ที่คาดเดายาก และค้นหาจังหวะที่ทั้งคู่ต่อยอดได้", effects: { teamTrust: 2, ego: 1 }, flags: ["bachira-bond"], result: { title: "จังหวะที่คาดเดาไม่ได้", body: "Bachira สนุกกับการตอบสนองต่อไอเดียของคุณ ความสัมพันธ์เริ่มก่อตัวจากการเล่นที่เปิดพื้นที่ให้กัน", next: "ความไว้ใจจะถูกทดสอบเมื่อเป้าหมายของแต่ละคนไม่ตรงกัน" } }
     ]
   }
 ];

@@ -5,7 +5,7 @@ An unofficial fan-made, choice-driven interactive story prototype inspired by th
 ## Current direction
 - Interactive story mode beginning with an original, fan-made First Selection-inspired opening.
 - Individual player decisions: players in the same room choose independently and maintain separate story state.
-- Choices affect personal attributes and route flags.
+- Choices affect personal attributes and route flags.\n- Each player can advance their own chapter independently while staying in the same room.
 - Cinematic presentation is planned for key story moments; this is not a real-time football-control game.
 
 ## Monorepo
@@ -21,7 +21,7 @@ An unofficial fan-made, choice-driven interactive story prototype inspired by th
 - Other players can see whether someone has chosen, but not that player's selected option or private result.
 - Host status transfers to another connected player if the host disconnects.
 
-The room server currently stores data in memory only. Rooms and player state reset when the server restarts. Disconnected players are shown as offline; reconnect/recovery and persistent accounts are not implemented yet.
+The room server currently stores data in memory only. Rooms and player state reset when the server restarts. Disconnected players are shown as offline; reconnect/recovery and persistent accounts are not implemented yet.\n\nA WebSocket integration test verifies two players can join the same room, make different choices, and advance chapters independently.
 
 ## Development
 Requirements: Node.js 20.19+.

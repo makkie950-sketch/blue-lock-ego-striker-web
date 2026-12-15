@@ -8,3 +8,8 @@
 .striker-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.striker-card{min-width:0;min-height:86px;text-align:left;padding:11px;background:#0a1723;border:1px solid #20364a;color:#eaf4fc;cursor:pointer;display:flex;flex-direction:column;gap:6px}.striker-card:hover,.striker-card.active{border-color:#4ac2ff;background:#10283b}.striker-card.active{box-shadow:inset 3px 0 #4ac2ff}.striker-index{font:700 8px "Barlow Condensed";color:#4dbfff;letter-spacing:.14em}.striker-card b{font-size:11px}.striker-card small{font-size:8px;color:#849bb0;letter-spacing:.08em}
 .weapon-detail{display:grid;grid-template-columns:1fr 1.2fr;gap:12px;margin-top:10px;padding:15px;background:rgba(44,151,211,.08);border:1px solid #24465e}.weapon-detail span{display:block;font-size:8px;letter-spacing:.16em;color:#60caff;margin-bottom:5px}.weapon-detail h3{font:800 20px "Barlow Condensed";margin:0}.weapon-detail strong{font-size:12px;color:#e6f5ff}.weapon-detail p{grid-column:1/-1;font-size:10px;line-height:1.8;color:#a5b8c9;margin:0}.weapon-detail>small{grid-column:1/-1;color:#62caff;font-size:8px;letter-spacing:.12em}
 @media(max-width:520px){.striker-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.striker-archive{padding:15px}.archive-heading{align-items:flex-start;flex-direction:column}.weapon-detail{grid-template-columns:1fr}.weapon-detail p,.weapon-detail>small{grid-column:1}}
+
+
+.rival-mini{display:grid;gap:7px;margin-top:18px;padding-top:14px;border-top:1px solid rgba(120,170,220,.16)}
+.rival-mini>span{font-size:9px;letter-spacing:1.5px;color:#7f9bb9;font-weight:800;margin-bottom:2px}
+.rival-mini small{font-size:10px;letter-spacing:.5px;color:#c0d0e3}

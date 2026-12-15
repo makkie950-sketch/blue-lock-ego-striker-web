@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 
 type RoomPlayer = { playerId: string; displayName: string; connected: boolean; chapterNumber: number; hasChosen: boolean };
-type RoomView = { roomId: string; hostPlayerId: string; players: RoomPlayer[] };
+type RoomView = { roomId: string; hostPlayerId: string; players: RoomPlayer[]; cinematic?: { eventId: string; chapterNumber: number; startedAt: number; startedBy: string } | null };
 type StoryState = { chapterId: string; attributes: Record<string, number>; selectedChoiceId?: string };
 type ServerMessage = {
   type: string;
@@ -27,7 +27,7 @@ export default function MultiplayerPanel({ displayName, selectedChoiceId, chapte
   const [room, setRoom] = useState<RoomView | null>(null);
   const [roomCode, setRoomCode] = useState("");
   const [error, setError] = useState("");
-  const [story, setStory] = useState<StoryState | null>(null);
+  const [story, setStory] = useState<StoryState | null>(null);\n  const [cinematic, setCinematic] = useState<ServerMessage["cinematic"] | null>(null);
 
   useEffect(() => () => socket.current?.close(), []);
 
@@ -65,14 +65,14 @@ export default function MultiplayerPanel({ displayName, selectedChoiceId, chapte
     ws.onmessage = event => {
       const message = JSON.parse(String(event.data)) as ServerMessage;
       if (message.type === "connected") setStatus("CONNECTED");
-      if (message.type === "room_joined") {
+      if (message.type === "room_joined") {\n        setCinematic(message.room?.cinematic ?? null);
         setRoom(message.room ?? null);
         setStory(message.yourStoryState ?? null);
         sentChoice.current = null;
         lastSentChapter.current = 1;
         setStatus("IN ROOM");
       }
-      if (message.type === "room_update" && message.room) setRoom(message.room);
+      if (message.type === "room_update" && message.room) { setRoom(message.room); setCinematic(message.room.cinematic ?? null); }\n      if (message.type === "cinematic_started" && message.cinematic) setCinematic(message.cinematic);\n      if (message.type === "cinematic_finished") setCinematic(null);
       if (message.type === "choice_result" || message.type === "chapter_advanced") {
         setStory(message.yourStoryState ?? null);
       }
@@ -136,7 +136,19 @@ export default function MultiplayerPanel({ displayName, selectedChoiceId, chapte
               </div>
             ))}
           </div>
-          <p className="story-text">ผู้เล่นแต่ละคนดำเนินบทของตัวเองได้ สถานะการเลือกของคนอื่นจะแสดงโดยไม่เปิดเผยคำตอบ</p>
+          <p className="story-text">ผู้เล่นแต่ละคนดำเนินบทของตัวเองได้ สถานะการเลือกของคนอื่นจะแสดงโดยไม่เปิดเผยคำตอบ</p>\n          <div className="cinematic-sync-controls">
+            {cinematic ? (
+              <div className="cinematic-live"><span className="cinematic-live-dot"/> ROOM CINEMATIC LIVE · EPISODE {cinematic.chapterNumber}
+                {room.hostPlayerId === story?.playerId && <button className="continue-button" onClick={() => socket.current?.send(JSON.stringify({ type: "finish_cinematic" }))}>END SCENE</button>}
+              </div>
+            ) : (
+              <div className="cinematic-ready">
+                <div><b>ROOM-WIDE CINEMATIC</b><small>ทุกคนในห้องจะได้รับสัญญาณเริ่มฉากพร้อมกัน เมื่อหัวหน้าห้องปลดล็อกบทที่ 6</small></div>
+                <button className="continue-button" disabled={chapterNumber < 6 || room.hostPlayerId !== story?.playerId} onClick={() => socket.current?.send(JSON.stringify({ type: "start_cinematic" }))}>START CINEMATIC ▶</button>
+              </div>
+            )}
+          </div>
+
           {story?.selectedChoiceId && (
             <div className="effects"><span>YOUR PERSONAL ATTRIBUTES</span>
               {Object.entries(story.attributes).map(([key, value]) => <b key={key}>{key.toUpperCase()} {value}</b>)}

@@ -44,7 +44,7 @@ function current(client: Client) {
 function newPlayer(displayName: unknown): Player {
   const playerId = randomUUID();
   return { playerId, displayName: nameOf(displayName), connected: true, chapterNumber: 1,
-    state: { playerId, chapterId: storyChapters[0].id, attributes: { ego: 50, gameIq: 50, teamTrust: 50 }, relationshipFlags: [] } };
+    state: { playerId, chapterId: storyChapters[0].id, attributes: { ego: 50, gameIq: 50, teamTrust: 50 }, relationshipFlags: [], rivalRecognition: 0 } };
 }
 function clientsHasPlayer(room: Room, playerId: string) {
   return [...clients].some(c => c.roomId === room.roomId && c.playerId === playerId);
@@ -92,7 +92,16 @@ function handle(client: Client, raw: RawData) {
     for (const flag of selected.flags) {
       if (!player.state.relationshipFlags.includes(flag)) player.state.relationshipFlags.push(flag);
     }
-    send(client, "choice_result", { choiceId: selected.id, yourStoryState: player.state, result: selected.result });
+    const recognitionGain = player.chapterNumber === 4
+      ? selected.id === "build-link" ? 3 : selected.id === "counter-read" ? 2 : 1
+      : 0;
+    player.state.rivalRecognition = Math.min(100, (player.state.rivalRecognition ?? 0) + recognitionGain);
+    const rivalReaction = player.state.rivalRecognition >= 3
+      ? "คู่แข่งเริ่มยอมรับว่าคุณเป็นผู้เล่นที่ต้องจับตามอง"
+      : player.state.rivalRecognition >= 1
+        ? "คู่แข่งเริ่มจดจำรูปแบบการเล่นและชื่อของคุณ"
+        : "คู่แข่งยังประเมินความสามารถของคุณไม่ชัดเจน";
+    send(client, "choice_result", { choiceId: selected.id, yourStoryState: player.state, result: selected.result, rivalReaction });
     broadcast(room);
     return;
   }

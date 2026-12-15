@@ -144,6 +144,17 @@ function handle(client: Client, raw: RawData) {
     broadcast(room);
     return;
   }
+  if (msg.type === "cinematic_control") {
+    if (player.playerId !== room.hostPlayerId) { fail(client, "HOST_ONLY", "เฉพาะหัวหน้าห้องเท่านั้นที่ควบคุมการเล่นฉากได้"); return; }
+    if (!room.cinematic || msg.eventId !== room.cinematic.eventId) { fail(client, "NO_CINEMATIC", "ไม่พบฉากที่ตรงกับ Event ปัจจุบัน"); return; }
+    const action = msg.action;
+    if (action !== "play" && action !== "pause" && action !== "seek") { fail(client, "INVALID_CINEMATIC_ACTION", "คำสั่งควบคุมฉากไม่ถูกต้อง"); return; }
+    const position = Number(msg.position);
+    if (!Number.isFinite(position) || position < 0 || position > 86400) { fail(client, "INVALID_CINEMATIC_POSITION", "ตำแหน่งเวลาไม่ถูกต้อง"); return; }
+    const control = { eventId: room.cinematic.eventId, action, position, issuedAt: Date.now() };
+    for (const member of clients) if (member.roomId === room.roomId) send(member, "cinematic_control", { control });
+    return;
+  }
   if (msg.type === "finish_cinematic") {
     if (player.playerId !== room.hostPlayerId) { fail(client, "HOST_ONLY", "เฉพาะหัวหน้าห้องเท่านั้นที่จบฉากพร้อมกันได้"); return; }
     if (!room.cinematic) { fail(client, "NO_CINEMATIC", "ไม่มีฉากพิเศษที่กำลังเล่น"); return; }

@@ -3,7 +3,7 @@ import { randomBytes, randomUUID } from "node:crypto";
 import { WebSocket, WebSocketServer, type RawData } from "ws";
 import { storyChapters, getStoryChapter, type PlayerStoryState } from "@ego/shared";
 type Player = { playerId: string; displayName: string; connected: boolean; chapterNumber: number; state: PlayerStoryState };
-type Room = { roomId: string; hostPlayerId: string; players: Map<string, Player> };
+type Room = { roomId: string; hostPlayerId: string; players: Map<string, Player>; cinematic: { eventId: string; chapterNumber: number; startedAt: number; startedBy: string } | null };
 type Client = WebSocket & { playerId?: string; roomId?: string };
 
 const rooms = new Map<string, Room>();
@@ -28,7 +28,7 @@ function send(ws: WebSocket, type: string, data: Record<string, unknown> = {}) {
 function fail(ws: WebSocket, code: string, message: string) { send(ws, "error", { code, message }); }
 function makeCode() { return randomBytes(4).toString("hex").slice(0, 6).toUpperCase(); }
 function roomView(room: Room) {
-  return { roomId: room.roomId, hostPlayerId: room.hostPlayerId,
+  return { roomId: room.roomId, hostPlayerId: room.hostPlayerId, cinematic: room.cinematic,
     players: [...room.players.values()].map(p => ({ playerId: p.playerId, displayName: p.displayName, connected: p.connected, chapterNumber: p.chapterNumber, hasChosen: Boolean(p.state.selectedChoiceId) })) };
 }
 function broadcast(room: Room) {
@@ -64,7 +64,7 @@ function handle(client: Client, raw: RawData) {
     if (msg.type === "create_room") {
       let code = makeCode(); while (rooms.has(code)) code = makeCode();
       const player = newPlayer(msg.displayName);
-      room = { roomId: code, hostPlayerId: player.playerId, players: new Map([[player.playerId, player]]) };
+      room = { roomId: code, hostPlayerId: player.playerId, players: new Map([[player.playerId, player]]), cinematic: null };
       rooms.set(code, room);
     } else {
       const code = typeof msg.roomId === "string" ? msg.roomId.trim().toUpperCase() : "";
@@ -132,6 +132,24 @@ function handle(client: Client, raw: RawData) {
     player.state.chapterId = getStoryChapter(target)!.id;
     delete player.state.selectedChoiceId;
     send(client, "chapter_advanced", { chapterNumber: target, yourStoryState: player.state });
+    broadcast(room);
+    return;
+  }
+  if (msg.type === "start_cinematic") {
+    if (player.playerId !== room.hostPlayerId) { fail(client, "HOST_ONLY", "เฉพาะหัวหน้าห้องเท่านั้นที่เริ่มฉากพร้อมกันได้"); return; }
+    if (player.chapterNumber < 6) { fail(client, "CINEMATIC_LOCKED", "ต้องปลดล็อกบทที่ 6 ก่อนเริ่มฉากพิเศษ"); return; }
+    if (room.cinematic) { fail(client, "CINEMATIC_ACTIVE", "ฉากพิเศษกำลังเล่นอยู่"); return; }
+    room.cinematic = { eventId: randomUUID(), chapterNumber: 6, startedAt: Date.now(), startedBy: player.playerId };
+    for (const member of clients) if (member.roomId === room.roomId) send(member, "cinematic_started", { cinematic: room.cinematic });
+    broadcast(room);
+    return;
+  }
+  if (msg.type === "finish_cinematic") {
+    if (player.playerId !== room.hostPlayerId) { fail(client, "HOST_ONLY", "เฉพาะหัวหน้าห้องเท่านั้นที่จบฉากพร้อมกันได้"); return; }
+    if (!room.cinematic) { fail(client, "NO_CINEMATIC", "ไม่มีฉากพิเศษที่กำลังเล่น"); return; }
+    const finished = room.cinematic.eventId;
+    room.cinematic = null;
+    for (const member of clients) if (member.roomId === room.roomId) send(member, "cinematic_finished", { eventId: finished });
     broadcast(room);
     return;
   }

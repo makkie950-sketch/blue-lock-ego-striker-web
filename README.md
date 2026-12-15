@@ -3,7 +3,8 @@
 An unofficial fan-made, choice-driven interactive story prototype inspired by the Blue Lock universe.
 
 ## Current direction
-- Interactive story mode beginning with an original, fan-made First Selection-inspired opening.
+- Interactive story mode with three original, fan-made First Selection-inspired chapters.
+- Chapter-specific choices, narrative outcomes, persistent attribute changes, and route flags.
 - Individual player decisions: players in the same room choose independently and maintain separate story state.
 - Choices affect personal attributes and route flags.
 - Each player can advance their own chapter independently while staying in the same room.
@@ -52,7 +53,7 @@ npm run build
 ```
 
 ## Not implemented yet
-Persistent database storage, account authentication, reconnect/rejoin, complete branching chapters, synchronized cinematics, user-uploaded voice performances, and English subtitle tracks remain future work. The room server has passed an automated two-player WebSocket integration test and the repository CI typecheck/build workflow.
+Persistent database storage, account authentication, reconnect/rejoin, additional branching chapters and long-form character relationship arcs, synchronized cinematics, user-uploaded voice performances, and English subtitle tracks remain future work. The room server has passed an automated two-player WebSocket integration test and the repository CI typecheck/build workflow.
 
 ## Assets and fan-project note
 Character artwork, voice performances, and other user-supplied assets will be integrated in later phases. This is an unofficial fan project and is not affiliated with or endorsed by the creators or rights holders of Blue Lock.

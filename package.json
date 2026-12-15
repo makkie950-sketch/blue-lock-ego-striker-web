@@ -1,0 +1,13 @@
+{
+  "name": "blue-lock-ego-striker-web",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": ["apps/*", "packages/*"],
+  "scripts": {
+    "dev:web": "npm run dev --workspace @ego/web",
+    "dev:server": "npm run dev --workspace @ego/server",
+    "build": "npm run build --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present"
+  },
+  "engines": { "node": ">=20.19.0" }
+}

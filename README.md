@@ -3,32 +3,52 @@
 An unofficial fan-made, choice-driven interactive story prototype inspired by the Blue Lock universe.
 
 ## Current direction
-- Interactive story mode beginning with a fan-made adaptation of the First Selection.
-- Individual player decisions: players in the same room will be able to choose independently and develop separate story routes.
-- Choices are designed to affect personal attributes, relationships, and later narrative events.
-- Cinematic presentation is planned for story moments; this is not a real-time football-control game.
+- Interactive story mode beginning with an original, fan-made First Selection-inspired opening.
+- Individual player decisions: players in the same room choose independently and maintain separate story state.
+- Choices affect personal attributes and route flags.
+- Cinematic presentation is planned for key story moments; this is not a real-time football-control game.
 
 ## Monorepo
-- `apps/web`: React + TypeScript + Vite story interface.
-- `apps/server`: Node.js server foundation; authoritative multiplayer rooms and player-specific story state are planned next.
+- `apps/web`: React + TypeScript + Vite story interface and multiplayer room panel.
+- `apps/server`: Node.js HTTP + WebSocket room server.
 - `packages/shared`: shared story choice and player-state types.
 
-## Current prototype
-The web app contains the opening First Selection scenario, three independent choice paths, a personal result panel, and prototype attribute feedback. The current UI is a frontend prototype; persistent accounts, live multiplayer rooms, synchronized story events, cinematic assets, and voice/subtitle uploads are not implemented yet.
+## Multiplayer room MVP
+- Create a room and receive a six-character room code.
+- Join a room by code; maximum eight players per room.
+- Room player list updates live, including connection and choice-submitted status.
+- Each player's choice and attribute changes are stored separately on the server.
+- Other players can see whether someone has chosen, but not that player's selected option or private result.
+- Host status transfers to another connected player if the host disconnects.
+
+The room server currently stores data in memory only. Rooms and player state reset when the server restarts. Disconnected players are shown as offline; reconnect/recovery and persistent accounts are not implemented yet.
 
 ## Development
 Requirements: Node.js 20.19+.
 
+Install dependencies from the repository root:
+
 ```bash
 npm install
-npm run dev:web
 ```
 
-Build:
+Start the web app and multiplayer server in separate terminals:
+
+```bash
+npm run dev:web
+npm run dev:server
+```
+
+The web app defaults to connecting to `ws://<current-hostname>:3001/ws` (or `wss://` on HTTPS). Set `VITE_WS_URL` in the web app environment when the server is hosted at a different address.
+
+Build all workspaces:
 
 ```bash
 npm run build
 ```
 
-## Assets
+## Not implemented yet
+Persistent database storage, account authentication, reconnect/rejoin, complete branching chapters, synchronized cinematics, user-uploaded voice performances, and English subtitle tracks remain future work. The current room MVP has not yet been runtime-tested.
+
+## Assets and fan-project note
 Character artwork, voice performances, and other user-supplied assets will be integrated in later phases. This is an unofficial fan project and is not affiliated with or endorsed by the creators or rights holders of Blue Lock.

@@ -4,7 +4,7 @@ import { WebSocket, WebSocketServer, type RawData } from "ws";
 import { firstSelectionChapter, type StoryChoice, type PlayerStoryState } from "@ego/shared";
 
 type ChoiceId = StoryChoice["id"];
-type Player = { playerId: string; displayName: string; connected: boolean; state: PlayerStoryState };
+type Player = { playerId: string; displayName: string; connected: boolean; chapterNumber: number; state: PlayerStoryState };
 type Room = { roomId: string; hostPlayerId: string; players: Map<string, Player> };
 type Client = WebSocket & { playerId?: string; roomId?: string };
 
@@ -45,7 +45,7 @@ function current(client: Client) {
 }
 function newPlayer(displayName: unknown): Player {
   const playerId = randomUUID();
-  return { playerId, displayName: nameOf(displayName), connected: true,
+  return { playerId, displayName: nameOf(displayName), connected: true, chapterNumber: 1,
     state: { playerId, chapterId: firstSelectionChapter.id, attributes: { ego: 50, gameIq: 50, teamTrust: 50 }, relationshipFlags: [] } };
 }
 function clientsHasPlayer(room: Room, playerId: string) {
@@ -92,6 +92,19 @@ function handle(client: Client, raw: RawData) {
     if (choiceId === "read") { player.state.attributes.gameIq += 2; player.state.attributes.teamTrust += 1; player.state.relationshipFlags.push("observer-route"); }
     if (choiceId === "team") { player.state.attributes.teamTrust += 2; player.state.attributes.ego += 1; player.state.relationshipFlags.push("cooperation-route"); }
     send(client, "choice_result", { choiceId, yourStoryState: player.state });
+    broadcast(room);
+    return;
+  }
+  if (msg.type === "advance_chapter") {
+    const target = Number(msg.chapterNumber);
+    if (!Number.isInteger(target) || target < 2 || target > 11 || target <= player.chapterNumber) {
+      fail(client, "INVALID_CHAPTER", "หมายเลขบทถัดไปไม่ถูกต้อง");
+      return;
+    }
+    player.chapterNumber = target;
+    player.state.chapterId = `first-selection-chapter-${target}`;
+    delete player.state.selectedChoiceId;
+    send(client, "chapter_advanced", { chapterNumber: target, yourStoryState: player.state });
     broadcast(room);
     return;
   }

@@ -144,7 +144,8 @@ export default function MultiplayerPanel({ displayName, selectedChoiceId, chapte
               </div>
             ))}
           </div>
-          <p className="story-text">ผู้เล่นแต่ละคนดำเนินบทของตัวเองได้ สถานะการเลือกของคนอื่นจะแสดงโดยไม่เปิดเผยคำตอบ</p>\n          <div className="cinematic-sync-controls">
+          <p className="story-text">ผู้เล่นแต่ละคนดำเนินบทของตัวเองได้ สถานะการเลือกของคนอื่นจะแสดงโดยไม่เปิดเผยคำตอบ</p>
+          <div className="cinematic-sync-controls">
             {cinematic ? (
               <div className="cinematic-live"><span className="cinematic-live-dot"/> ROOM CINEMATIC LIVE · EPISODE {cinematic.chapterNumber}
                 {room.hostPlayerId === story?.playerId && <button className="continue-button" onClick={() => socket.current?.send(JSON.stringify({ type: "finish_cinematic" }))}>END SCENE</button>}

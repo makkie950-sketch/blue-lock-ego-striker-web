@@ -31,7 +31,7 @@ export default function MultiplayerPanel({ displayName, selectedChoiceId, chapte
   const [roomCode, setRoomCode] = useState("");
   const [error, setError] = useState("");
   const [story, setStory] = useState<StoryState | null>(null);
-  const [cinematic, setCinematic] = useState<ServerMessage["cinematic"] | null>(null);
+  const [cinematic, setCinematic] = useState<ServerMessage["cinematic"] | null>(null);\n  const [playbackControl, setPlaybackControl] = useState<NonNullable<ServerMessage["control"]> | null>(null);
 
   useEffect(() => () => socket.current?.close(), []);
 
@@ -70,7 +70,7 @@ export default function MultiplayerPanel({ displayName, selectedChoiceId, chapte
       const message = JSON.parse(String(event.data)) as ServerMessage;
       if (message.type === "connected") setStatus("CONNECTED");
       if (message.type === "room_joined") {
-        setCinematic(message.room?.cinematic ?? null);
+        setCinematic(message.room?.cinematic ?? null);\n        setPlaybackControl(null);
         setRoom(message.room ?? null);
         setStory(message.yourStoryState ?? null);
         sentChoice.current = null;
@@ -79,7 +79,7 @@ export default function MultiplayerPanel({ displayName, selectedChoiceId, chapte
       }
       if (message.type === "room_update" && message.room) { setRoom(message.room); setCinematic(message.room.cinematic ?? null); }
       if (message.type === "cinematic_started" && message.cinematic) setCinematic(message.cinematic);
-      if (message.type === "cinematic_finished") setCinematic(null);
+      if (message.type === "cinematic_finished") { setCinematic(null); setPlaybackControl(null); }\n      if (message.type === "cinematic_control" && message.control) setPlaybackControl(message.control);
       if (message.type === "choice_result" || message.type === "chapter_advanced") {
         setStory(message.yourStoryState ?? null);
       }

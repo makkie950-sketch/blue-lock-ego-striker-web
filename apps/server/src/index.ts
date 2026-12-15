@@ -1,6 +1,6 @@
 import { createServer } from "node:http";
 import { randomBytes, randomUUID } from "node:crypto";
-import { WebSocket, WebSocketServer } from "ws";
+import { WebSocket, WebSocketServer, type RawData } from "ws";
 import { firstSelectionChapter, type StoryChoice, type PlayerStoryState } from "@ego/shared";
 
 type ChoiceId = StoryChoice["id"];
@@ -51,7 +51,7 @@ function newPlayer(displayName: unknown): Player {
 function clientsHasPlayer(room: Room, playerId: string) {
   return [...clients].some(c => c.roomId === room.roomId && c.playerId === playerId);
 }
-function handle(client: Client, raw: WebSocket.RawData) {
+function handle(client: Client, raw: RawData) {
   let msg: any;
   try { msg = JSON.parse(raw.toString()); } catch { fail(client, "INVALID_JSON", "ข้อมูลที่ส่งมาไม่ใช่ JSON"); return; }
   if (!msg || typeof msg.type !== "string") { fail(client, "INVALID_MESSAGE", "ไม่พบประเภทคำสั่ง"); return; }

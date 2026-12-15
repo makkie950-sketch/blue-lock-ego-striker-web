@@ -34,3 +34,29 @@
 .cinematic-live-dot{width:8px;height:8px;border-radius:50%;background:#62d6ff;box-shadow:0 0 12px #62d6ff;animation:cinematicPulse 1.2s infinite}
 @keyframes cinematicPulse{50%{opacity:.35;box-shadow:0 0 3px #62d6ff}}
 @media(max-width:520px){.cinematic-ready{align-items:stretch;flex-direction:column}.cinematic-ready button{width:100%}.cinematic-live{flex-wrap:wrap}.cinematic-live button{margin-left:0}}
+
+
+/* Room-wide cinematic event overlay */
+.room-cinematic-overlay{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:18px;background:rgba(2,6,12,.94);overflow:hidden;animation:roomSceneIn .55s ease both}
+.room-cinematic-backdrop{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,rgba(17,106,158,.3),transparent 55%),linear-gradient(135deg,#06101b,#03070d 65%,#071726)}
+.room-cinematic-scene{position:relative;isolation:isolate;width:min(100%,900px);min-height:min(680px,88vh);display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;padding:clamp(18px,4vw,38px);border:1px solid rgba(91,195,255,.45);background:linear-gradient(145deg,rgba(11,31,48,.94),rgba(4,10,18,.97) 65%);box-shadow:0 0 70px rgba(20,142,209,.16),inset 0 0 70px rgba(20,142,209,.08)}
+.room-cinematic-grid{position:absolute;inset:0;z-index:-1;opacity:.28;background-image:linear-gradient(rgba(82,178,230,.12) 1px,transparent 1px),linear-gradient(90deg,rgba(82,178,230,.12) 1px,transparent 1px);background-size:44px 44px;mask-image:linear-gradient(transparent,#000 22%,#000 78%,transparent);animation:roomGridDrift 16s linear infinite}
+.room-cinematic-orbit{position:absolute;z-index:-1;width:min(65vw,560px);aspect-ratio:1;border:1px solid rgba(81,193,255,.2);border-radius:50%;left:50%;top:48%;transform:translate(-50%,-50%);box-shadow:0 0 0 30px rgba(81,193,255,.025),0 0 0 70px rgba(81,193,255,.018)}
+.room-cinematic-orbit-one{animation:roomOrbitPulse 4s ease-in-out infinite}.room-cinematic-orbit-two{width:min(48vw,410px);border-style:dashed;animation:roomOrbitSpin 24s linear infinite}
+.room-cinematic-topline,.room-cinematic-footer{display:flex;align-items:center;justify-content:space-between;gap:14px;color:#7d9db7;font:700 9px "Barlow Condensed";letter-spacing:.16em}
+.room-cinematic-topline span:first-child{display:flex;align-items:center;gap:9px}.room-cinematic-topline i{width:7px;height:7px;border-radius:50%;background:#57d3ff;box-shadow:0 0 12px #57d3ff}
+.room-cinematic-center{position:relative;text-align:center;padding:36px 0}
+.room-cinematic-kicker{color:#6fcfff;font-size:9px;letter-spacing:.25em}
+.room-cinematic-episode{margin-top:18px;color:#a5c3d9;font:700 13px "Barlow Condensed";letter-spacing:.25em}.room-cinematic-episode b{color:#66d1ff;font-size:22px;margin-left:6px}
+.room-cinematic-center h2{margin:18px 0 12px;color:#f1f8ff;font:900 clamp(58px,12vw,112px)/.78 "Barlow Condensed";letter-spacing:.015em;text-shadow:0 0 35px rgba(64,185,255,.2)}
+.room-cinematic-center h2 em{font-style:normal;color:#62caff}
+.room-cinematic-center p{color:#afc4d5;font-size:12px;line-height:2;margin:24px 0}
+.room-cinematic-sync{display:inline-flex;align-items:center;gap:9px;padding:9px 13px;border:1px solid rgba(85,196,255,.28);background:rgba(38,139,190,.1);color:#8bdcff;font:700 9px "Barlow Condensed";letter-spacing:.16em}
+.room-cinematic-footer{flex-wrap:wrap;border-top:1px solid rgba(99,171,211,.18);padding-top:15px}
+.room-cinematic-footer button{margin-left:auto}
+@keyframes roomSceneIn{from{opacity:0}to{opacity:1}}
+@keyframes roomGridDrift{to{background-position:44px 44px}}
+@keyframes roomOrbitPulse{50%{transform:translate(-50%,-50%) scale(1.08);opacity:.45}}
+@keyframes roomOrbitSpin{to{transform:translate(-50%,-50%) rotate(360deg)}}
+@media(max-width:520px){.room-cinematic-scene{min-height:82vh;padding:17px}.room-cinematic-topline,.room-cinematic-footer{font-size:8px}.room-cinematic-footer{align-items:flex-start;flex-direction:column}.room-cinematic-footer button{width:100%;margin:4px 0 0}.room-cinematic-center h2{font-size:clamp(56px,16vw,82px)}.room-cinematic-center p{font-size:11px}}
+@media(prefers-reduced-motion:reduce){.room-cinematic-overlay,.room-cinematic-grid,.room-cinematic-orbit{animation:none}}

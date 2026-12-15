@@ -7,6 +7,7 @@ An unofficial fan-made, choice-driven interactive story prototype inspired by th
 - Chapter-specific choices, narrative outcomes, persistent attribute changes, and route flags.
 - Individual player decisions: players in the same room choose independently and maintain separate story state.
 - Choices affect personal attributes and route flags.
+- Selectable Blue Lock striker archive with signature weapons and play-style references for Isagi, Bachira, Chigiri, Kunigami, Nagi, and Barou.
 - Each player can advance their own chapter independently while staying in the same room.
 - Cinematic presentation is planned for key story moments; this is not a real-time football-control game.
 

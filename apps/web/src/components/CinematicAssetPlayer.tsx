@@ -5,6 +5,8 @@ type Props = {
   startedAt: number;
   onFinish: () => void;
   isHost: boolean;
+  playbackControl: { eventId: string; action: "play" | "pause" | "seek"; position: number; issuedAt: number } | null;
+  onPlaybackControl: (action: "play" | "pause" | "seek", position: number) => void;
 };
 
 function useObjectUrl(file: File | null) {
@@ -20,11 +22,9 @@ function useObjectUrl(file: File | null) {
 
 function subtitleToVtt(source: string) {
   if (source.trimStart().startsWith("WEBVTT")) return source;
-  const normalized = source.replace(/\r/g, "").replace(/^(\d+)\s*
-/gm, "");
-  return "WEBVTT
-
-" + normalized.replace(/(\d{2}:\d{2}:\d{2}),(\d{3})/g, "$1.$2");
+  const normalized = source.replace(/\r/g, "").replace(/^(\d+)\s*\r?\n/gm, "");
+  return "WEBVTT\n\n" + normalized.replace(/(\d{2}:\d{2}:\d{2}),(\d{3})/g, "$1.$2");
+}
 }
 
 export default function CinematicAssetPlayer({ eventId, startedAt, onFinish, isHost, playbackControl, onPlaybackControl }: Props) {

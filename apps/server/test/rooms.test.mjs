@@ -1,0 +1,136 @@
+import test, { before, after } from "node:test";
+import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
+import { createServer } from "node:net";
+import WebSocket from "ws";
+
+let serverProcess;
+let port;
+const clients = [];
+
+async function freePort() {
+  const probe = createServer();
+  await new Promise(resolve => probe.listen(0, "127.0.0.1", resolve));
+  const address = probe.address();
+  const chosen = address.port;
+  await new Promise((resolve, reject) => probe.close(error => error ? reject(error) : resolve()));
+  return chosen;
+}
+
+async function waitForHealth(url) {
+  for (let attempt = 0; attempt < 60; attempt += 1) {
+    try {
+      const response = await fetch(url);
+      if (response.ok) return;
+    } catch {}
+    await new Promise(resolve => setTimeout(resolve, 250));
+  }
+  throw new Error("Multiplayer server did not become ready");
+}
+
+function createClient() {
+  const ws = new WebSocket(`ws://127.0.0.1:${port}/ws`);
+  const queue = [];
+  const waiters = [];
+  ws.on("message", raw => {
+    const message = JSON.parse(raw.toString());
+    const index = waiters.findIndex(waiter => waiter.predicate(message));
+    if (index >= 0) {
+      const [waiter] = waiters.splice(index, 1);
+      clearTimeout(waiter.timer);
+      waiter.resolve(message);
+    } else queue.push(message);
+  });
+  const client = {
+    ws,
+    async open() {
+      await new Promise((resolve, reject) => {
+        ws.once("open", resolve);
+        ws.once("error", reject);
+      });
+      await client.waitFor("connected");
+    },
+    send(type, payload = {}) {
+      ws.send(JSON.stringify({ type, ...payload }));
+    },
+    waitFor(type, predicate = () => true) {
+      const matches = message => message.type === type && predicate(message);
+      const existing = queue.findIndex(matches);
+      if (existing >= 0) return Promise.resolve(queue.splice(existing, 1)[0]);
+      return new Promise((resolve, reject) => {
+        const waiter = { predicate: matches, resolve, reject, timer: null };
+        waiter.timer = setTimeout(() => {
+          const index = waiters.indexOf(waiter);
+          if (index >= 0) waiters.splice(index, 1);
+          reject(new Error(`Timed out waiting for ${type}`));
+        }, 5000);
+        waiters.push(waiter);
+      });
+    },
+    close() {
+      if (ws.readyState === WebSocket.OPEN || ws.readyState === WebSocket.CONNECTING) ws.close();
+    }
+  };
+  clients.push(client);
+  return client;
+}
+
+before(async () => {
+  port = await freePort();
+  serverProcess = spawn(process.execPath, ["--import", "tsx", "src/index.ts"], {
+    cwd: process.cwd(),
+    env: { ...process.env, PORT: String(port) },
+    stdio: "ignore"
+  });
+  await waitForHealth(`http://127.0.0.1:${port}/`);
+});
+
+after(async () => {
+  for (const client of clients) client.close();
+  if (serverProcess && serverProcess.exitCode === null) {
+    serverProcess.kill("SIGTERM");
+    await new Promise(resolve => serverProcess.once("exit", resolve));
+  }
+});
+
+test("players can choose independently and progress chapters separately", async () => {
+  const first = createClient();
+  await first.open();
+  first.send("create_room", { displayName: "STRIKER A" });
+  const created = await first.waitFor("room_joined");
+  const roomId = created.room.roomId;
+
+  const second = createClient();
+  await second.open();
+  second.send("join_room", { displayName: "STRIKER B", roomId });
+  await second.waitFor("room_joined");
+
+  first.send("choose", { choiceId: "ego" });
+  const firstChoice = await first.waitFor("choice_result");
+  assert.equal(firstChoice.yourStoryState.selectedChoiceId, "ego");
+  assert.equal(firstChoice.yourStoryState.attributes.ego, 52);
+
+  second.send("choose", { choiceId: "team" });
+  const secondChoice = await second.waitFor("choice_result");
+  assert.equal(secondChoice.yourStoryState.selectedChoiceId, "team");
+  assert.equal(secondChoice.yourStoryState.attributes.teamTrust, 52);
+  assert.equal(secondChoice.yourStoryState.attributes.ego, 51);
+
+  first.send("advance_chapter", { chapterNumber: 2 });
+  const firstAdvanced = await first.waitFor("chapter_advanced");
+  assert.equal(firstAdvanced.yourStoryState.chapterId, "first-selection-chapter-2");
+  assert.equal(firstAdvanced.yourStoryState.selectedChoiceId, undefined);
+
+  const roster = await second.waitFor("room_update", message =>
+    message.room.players.some(player => player.displayName === "STRIKER A" && player.chapterNumber === 2) &&
+    message.room.players.some(player => player.displayName === "STRIKER B" && player.chapterNumber === 1)
+  );
+  assert.equal(roster.room.players.length, 2);
+
+  second.send("advance_chapter", { chapterNumber: 2 });
+  await second.waitFor("chapter_advanced");
+  second.send("choose", { choiceId: "read" });
+  const secondNextChoice = await second.waitFor("choice_result");
+  assert.equal(secondNextChoice.yourStoryState.selectedChoiceId, "read");
+  assert.equal(secondNextChoice.yourStoryState.attributes.gameIq, 52);
+});

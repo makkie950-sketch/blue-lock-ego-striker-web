@@ -24,7 +24,7 @@ function subtitleToVtt(source: string) {
   return "WEBVTT\n\n" + normalized.replace(/(\d{2}:\d{2}:\d{2}),(\d{3})/g, "$1.$2");
 }
 
-export default function CinematicAssetPlayer({ eventId, startedAt, onFinish, isHost }: Props) {
+export default function CinematicAssetPlayer({ eventId, startedAt, onFinish, isHost, playbackControl, onPlaybackControl }: Props) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const audioRef = useRef<HTMLAudioElement>(null);
   const [videoFile, setVideoFile] = useState<File | null>(null);
@@ -58,7 +58,7 @@ export default function CinematicAssetPlayer({ eventId, startedAt, onFinish, isH
     if (subtitleUrl) URL.revokeObjectURL(subtitleUrl);
   }, [subtitleUrl]);
 
-  async function playSynchronized() {
+  function applyControl(action: "play" | "pause" | "seek", position: number) {\n    const video = videoRef.current;\n    const audio = audioRef.current;\n    if (video) video.currentTime = Math.max(0, position);\n    if (audio) audio.currentTime = Math.max(0, position);\n    if (action === "pause") { video?.pause(); audio?.pause(); }\n    if (action === "play") { void video?.play().catch(() => undefined); void audio?.play().catch(() => undefined); }\n  }\n\n  useEffect(() => {\n    if (!playbackControl || playbackControl.eventId !== eventId) return;\n    const elapsed = Math.max(0, (Date.now() - playbackControl.issuedAt) / 1000);\n    const position = playbackControl.action === "play" ? playbackControl.position + elapsed : playbackControl.position;\n    applyControl(playbackControl.action, position);\n  }, [playbackControl, eventId]);\n\n  async function playSynchronized() {
     const offset = Math.max(0, (Date.now() - startedAt) / 1000);
     const video = videoRef.current;
     const audio = audioRef.current;
@@ -96,7 +96,7 @@ export default function CinematicAssetPlayer({ eventId, startedAt, onFinish, isH
       {audioUrl && <audio ref={audioRef} src={audioUrl} controls preload="metadata" />}
       <div className="cinematic-asset-actions">
         <span>{videoFile || audioFile ? "ASSETS READY · LOCAL DEVICE" : "WAITING FOR YOUR ASSETS"}</span>
-        <button className="continue-button" onClick={playSynchronized} disabled={!videoFile && !audioFile}>PLAY FROM SYNC TIME ▶</button>
+        <button className="continue-button" onClick={() => { const position = Math.max(0, (Date.now() - startedAt) / 1000); applyControl("play", position); if (isHost) onPlaybackControl("play", position); }} disabled={!videoFile && !audioFile}>PLAY FROM SYNC TIME ▶</button>\n        {isHost && <><button className="cinematic-transport-button" onClick={() => { const position = videoRef.current?.currentTime ?? audioRef.current?.currentTime ?? 0; applyControl("pause", position); onPlaybackControl("pause", position); }}>PAUSE ALL</button><button className="cinematic-transport-button" onClick={() => { const position = (videoRef.current?.currentTime ?? audioRef.current?.currentTime ?? 0) + 10; applyControl("seek", position); onPlaybackControl("seek", position); }}>SEEK +10s</button></>}
       </div>
       <p className="cinematic-asset-note">ไฟล์จะเล่นจากอุปกรณ์ของแต่ละคน ไม่ได้อัปโหลดขึ้นเซิร์ฟเวอร์ ทุกคนต้องเลือกไฟล์ชุดเดียวกันเอง การกดเล่นจะชดเชยเวลาที่ผ่านไปนับจากเริ่ม Event</p>
       {isHost && <button className="cinematic-asset-end" onClick={onFinish}>END ROOM SCENE ×</button>}

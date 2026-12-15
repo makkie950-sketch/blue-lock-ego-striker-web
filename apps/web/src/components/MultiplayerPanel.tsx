@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 
 type RoomPlayer = { playerId: string; displayName: string; connected: boolean; chapterNumber: number; hasChosen: boolean };
 type RoomView = { roomId: string; hostPlayerId: string; players: RoomPlayer[]; cinematic?: { eventId: string; chapterNumber: number; startedAt: number; startedBy: string } | null };
-type StoryState = { chapterId: string; attributes: Record<string, number>; selectedChoiceId?: string };
+type StoryState = { playerId?: string; chapterId: string; attributes: Record<string, number>; selectedChoiceId?: string };
 type ServerMessage = {
   type: string;
   room?: RoomView;

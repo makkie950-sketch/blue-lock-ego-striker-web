@@ -30,8 +30,8 @@ function send(ws: WebSocket, type: string, data: Record<string, unknown> = {}) {
 function fail(ws: WebSocket, code: string, message: string) { send(ws, "error", { code, message }); }
 function makeCode() { return randomBytes(4).toString("hex").slice(0, 6).toUpperCase(); }
 function roomView(room: Room) {
-  return { roomId: room.roomId, hostPlayerId: room.hostPlayerId, chapterId: firstSelectionChapter.id,
-    players: [...room.players.values()].map(p => ({ playerId: p.playerId, displayName: p.displayName, connected: p.connected, hasChosen: Boolean(p.state.selectedChoiceId) })) };
+  return { roomId: room.roomId, hostPlayerId: room.hostPlayerId,
+    players: [...room.players.values()].map(p => ({ playerId: p.playerId, displayName: p.displayName, connected: p.connected, chapterNumber: p.chapterNumber, hasChosen: Boolean(p.state.selectedChoiceId) })) };
 }
 function broadcast(room: Room) {
   const view = roomView(room);

@@ -112,6 +112,7 @@ export default function MultiplayerPanel({ displayName, selectedChoiceId, chapte
   }
 
   return (
+    <>
     <section className="decision-panel multiplayer-panel">
       <div className="scene-heading">
         <span className="scene-number">◎</span>
@@ -147,9 +148,7 @@ export default function MultiplayerPanel({ displayName, selectedChoiceId, chapte
           <p className="story-text">ผู้เล่นแต่ละคนดำเนินบทของตัวเองได้ สถานะการเลือกของคนอื่นจะแสดงโดยไม่เปิดเผยคำตอบ</p>
           <div className="cinematic-sync-controls">
             {cinematic ? (
-              <div className="cinematic-live"><span className="cinematic-live-dot"/> ROOM CINEMATIC LIVE · EPISODE {cinematic.chapterNumber}
-                {room.hostPlayerId === story?.playerId && <button className="continue-button" onClick={() => socket.current?.send(JSON.stringify({ type: "finish_cinematic" }))}>END SCENE</button>}
-              </div>
+              <div className="cinematic-live"><span className="cinematic-live-dot"/> ROOM EVENT ACTIVE · EPISODE {cinematic.chapterNumber}</div>
             ) : (
               <div className="cinematic-ready">
                 <div><b>ROOM-WIDE CINEMATIC</b><small>ทุกคนในห้องจะได้รับสัญญาณเริ่มฉากพร้อมกัน เมื่อหัวหน้าห้องปลดล็อกบทที่ 6</small></div>
@@ -168,5 +167,29 @@ export default function MultiplayerPanel({ displayName, selectedChoiceId, chapte
       {error && <p className="room-error" role="alert">{error}</p>}
       <small className="room-footnote">MVP · สูงสุด 8 คนต่อห้อง · ข้อมูลห้องยังไม่บันทึกถาวร</small>
     </section>
+    {cinematic && room && (
+      <div className="room-cinematic-overlay" role="dialog" aria-modal="true" aria-label="Room-wide cinematic event">
+        <div className="room-cinematic-backdrop" />
+        <div className="room-cinematic-scene">
+          <div className="room-cinematic-grid" />
+          <div className="room-cinematic-orbit room-cinematic-orbit-one" />
+          <div className="room-cinematic-orbit room-cinematic-orbit-two" />
+          <div className="room-cinematic-topline"><span><i /> ROOM EVENT · ALL STRIKERS</span><span>#{room.roomId}</span></div>
+          <div className="room-cinematic-center">
+            <div className="room-cinematic-kicker">BLUE LOCK PROJECT / FIRST SELECTION</div>
+            <div className="room-cinematic-episode">EPISODE <b>{String(cinematic.chapterNumber).padStart(2, "0")}</b></div>
+            <h2>THE EGO<br/><em>AWAKENS.</em></h2>
+            <p>ทุกการตัดสินใจนำผู้เล่นมาสู่จุดนี้<br/>ฉากเหตุการณ์ของห้องเริ่มต้นแล้ว</p>
+            <div className="room-cinematic-sync"><span className="cinematic-live-dot" /> EVENT SIGNAL RECEIVED</div>
+          </div>
+          <div className="room-cinematic-footer">
+            <span>EVENT ID · {cinematic.eventId.slice(0, 8).toUpperCase()}</span>
+            <span>STARTED BY · {room.players.find(player => player.playerId === cinematic.startedBy)?.displayName ?? "ROOM HOST"}</span>
+            {room.hostPlayerId === story?.playerId && <button className="continue-button" onClick={() => socket.current?.send(JSON.stringify({ type: "finish_cinematic" }))}>END SCENE ×</button>}
+          </div>
+        </div>
+      </div>
+    )}
+    </>
   );
 }

@@ -1,12 +1,25 @@
 export const PROJECT_NAME = "BLUE LOCK – EGO STRIKER WEB";
-export const PROJECT_STATUS = "INTERACTIVE STORY PROTOTYPE";
+export const PROJECT_STATUS = "CHOICE-DRIVEN STORY PROTOTYPE";
 export type Platform = "web" | "mobile" | "tablet";
 export type MatchPhase = "lobby" | "warmup" | "playing" | "finished";
 
 export type StoryChoice = {
-  id: "ego" | "read" | "team";
+  id: string;
   title: string;
   description: string;
+  effects: Record<string, number>;
+  flags: string[];
+  result: { title: string; body: string; next: string };
+};
+
+export type StoryChapter = {
+  id: string;
+  title: string;
+  episode: string;
+  sceneTitle: string;
+  description: string;
+  dialogue: string;
+  choices: StoryChoice[];
 };
 
 export type PlayerStoryState = {
@@ -24,13 +37,47 @@ export type StoryRoomPlayer = {
   storyState: PlayerStoryState;
 };
 
-export const firstSelectionChapter = {
-  id: "first-selection-awakening",
-  title: "การทดสอบแรก: จุดเริ่มต้นของอีโก้",
-  description: "คุณได้รับจดหมายเรียกตัวเข้าสู่โครงการ Blue Lock และยืนอยู่ในห้องทดสอบร่วมกับกองหน้าคนอื่น ๆ ประตูจะเปิดในไม่ช้า เสียงประกาศดังขึ้น ทุกคนต้องตัดสินใจว่าจะใช้สัญชาตญาณแบบใดเพื่อเอาชีวิตรอดในการทดสอบแรก",
-  choices: [
-    { id: "ego", title: "เชื่อมั่นในสัญชาตญาณของตัวเอง", description: "เลือกเส้นทางที่ให้ความสำคัญกับอีโก้และการพิสูจน์ตัวเอง" },
-    { id: "read", title: "อ่านสถานการณ์และประเมินทุกคนก่อน", description: "สังเกตคู่แข่ง พื้นที่ และจังหวะ ก่อนตัดสินใจ" },
-    { id: "team", title: "สร้างโอกาสร่วมกับผู้เล่นคนอื่น", description: "ใช้ความร่วมมือเพื่อเพิ่มโอกาสรอดในการทดสอบ" }
-  ] satisfies StoryChoice[]
-} as const;
+export const storyChapters: StoryChapter[] = [
+  {
+    id: "first-selection-awakening",
+    title: "การทดสอบแรก: จุดเริ่มต้นของอีโก้",
+    episode: "EPISODE 01 · THE BEGINNING",
+    sceneTitle: "THE STRIKER'S TEST",
+    description: "ประตูสนามฝึกปิดลง ผู้เล่นในห้องได้รับโจทย์เดียวกัน: แสดงให้เห็นว่าตัวเองมีอะไรที่กองหน้าคนอื่นไม่มี เสียงนับถอยหลังดังขึ้น และทุกสายตากำลังจับจ้องไปยังลูกบอลตรงกลางสนาม",
+    dialogue: "อย่าถามว่าคนอื่นจะทำอะไร จงตัดสินใจว่าตัวเองจะสร้างโอกาสได้อย่างไร",
+    choices: [
+      { id: "ego", title: "พุ่งเข้าหาโอกาสแรกทันที", description: "เสี่ยงเปิดเกมด้วยตัวเอง เพื่อประกาศว่าคุณพร้อมเป็นศูนย์กลาง", effects: { ego: 2, teamTrust: -1 }, flags: ["independent-route"], result: { title: "คุณเปิดเกมด้วยอีโก้", body: "คุณตัดสินใจเคลื่อนตัวก่อนคนอื่นและบังคับให้ทุกคนต้องตอบสนองต่อจังหวะของคุณ การเริ่มต้นที่รวดเร็วทำให้คู่แข่งเริ่มระวังคุณ", next: "แต่การเล่นคนเดียวอาจทำให้คุณพลาดข้อมูลสำคัญจากผู้เล่นรอบตัว" } },
+      { id: "read", title: "อ่านตำแหน่งทุกคนก่อนขยับ", description: "สังเกตพื้นที่ว่างและรูปแบบการเคลื่อนไหว เพื่อเลือกจังหวะที่คุ้มค่าที่สุด", effects: { gameIq: 2, teamTrust: 1 }, flags: ["observer-route"], result: { title: "คุณมองเห็นรูปแบบที่ซ่อนอยู่", body: "คุณไม่รีบร้อน แต่เก็บข้อมูลจากการเคลื่อนที่ของทุกคน ก่อนเลือกตำแหน่งที่เปิดโอกาสให้คุณได้เปรียบ", next: "ข้อมูลที่คุณเก็บได้อาจช่วยให้คาดเดาการเคลื่อนไหวครั้งต่อไปได้" } },
+      { id: "team", title: "ประสานจังหวะกับคนใกล้ตัว", description: "สร้างจังหวะร่วมกันก่อนหาพื้นที่สำหรับโอกาสของตัวเอง", effects: { teamTrust: 2, ego: 1 }, flags: ["cooperation-route"], result: { title: "คุณสร้างจังหวะจากความร่วมมือ", body: "การส่งสัญญาณและเคลื่อนที่ประสานกันทำให้เกิดพื้นที่ใหม่ คุณเริ่มเข้าใจว่าความร่วมมือก็สามารถเปิดทางให้อีโก้ของตัวเองได้", next: "อย่างไรก็ตาม คู่แข่งอาจเริ่มอ่านรูปแบบการประสานงานของคุณ" } }
+    ]
+  },
+  {
+    id: "first-selection-reading",
+    title: "บททดสอบที่สอง: อ่านเกมหรือสร้างเกม",
+    episode: "EPISODE 02 · PRESSURE",
+    sceneTitle: "THE PRESSURE SHIFT",
+    description: "การทดสอบเข้าสู่ช่วงกดดัน พื้นที่เล่นแคบลงและคู่แข่งเริ่มปรับตัวตามสิ่งที่คุณทำในรอบแรก คุณได้รับโอกาสเพียงครั้งเดียวในการเปลี่ยนจังหวะของสถานการณ์",
+    dialogue: "คนที่เก่งไม่ได้มีแค่แผนเดียว จงพิสูจน์ว่านายปรับตัวได้เมื่อสนามเปลี่ยนไป",
+    choices: [
+      { id: "breakthrough", title: "ฝ่าการประกบด้วยการเคลื่อนที่ฉับพลัน", description: "ใช้ความมั่นใจและจังหวะที่คาดไม่ถึงเพื่อสร้างช่องทางใหม่", effects: { ego: 2, gameIq: 1 }, flags: ["breakthrough-route"], result: { title: "คุณทำลายจังหวะการประกบ", body: "การเปลี่ยนจังหวะอย่างเด็ดขาดทำให้คู่แข่งเสียตำแหน่งชั่วครู่ คุณได้พื้นที่สำหรับสร้างโอกาสของตัวเอง", next: "คู่แข่งจะเริ่มจับตาจังหวะเร่งเกมของคุณมากขึ้น" } },
+      { id: "adapt", title: "หลอกให้คู่แข่งเปิดพื้นที่", description: "เปลี่ยนรูปแบบการเคลื่อนที่เพื่อบังคับให้ฝ่ายตรงข้ามเผยช่องว่าง", effects: { gameIq: 2, teamTrust: 1 }, flags: ["adaptive-route"], result: { title: "คุณเปลี่ยนแรงกดดันให้เป็นข้อมูล", body: "คุณใช้การเคลื่อนที่ล่อให้คู่แข่งเปิดพื้นที่ ก่อนเลือกทางที่ปลอดภัยและมีประสิทธิภาพกว่าเดิม", next: "ความสามารถในการอ่านเกมของคุณกำลังกลายเป็นจุดเด่น" } },
+      { id: "linkup", title: "ใช้การประสานงานเปลี่ยนทิศทางเกม", description: "เชื่อมจังหวะกับผู้เล่นที่เข้าใจแผน เพื่อเปิดทางเลือกใหม่", effects: { teamTrust: 2, gameIq: 1 }, flags: ["linkup-route"], result: { title: "คุณสร้างทางเลือกที่คาดไม่ถึง", body: "การประสานจังหวะทำให้แนวรับต้องแบ่งความสนใจ คุณใช้ช่วงเวลานั้นหาพื้นที่ที่เหมาะกับตัวเอง", next: "ความไว้ใจที่สร้างขึ้นอาจเป็นข้อได้เปรียบในสถานการณ์ถัดไป" } }
+    ]
+  },
+  {
+    id: "first-selection-awakening-choice",
+    title: "บททดสอบที่สาม: ค้นหาอาวุธของตัวเอง",
+    episode: "EPISODE 03 · YOUR WEAPON",
+    sceneTitle: "DEFINE YOUR WEAPON",
+    description: "ก่อนเข้าสู่ด่านต่อไป คุณต้องเลือกจุดแข็งที่จะพัฒนาอย่างจริงจัง ทุกเส้นทางมีข้อแลกเปลี่ยน และไม่มีคำตอบที่ดีที่สุดสำหรับทุกคน",
+    dialogue: "อาวุธของนายต้องทำให้คนอื่นจดจำได้ จงเลือกสิ่งที่นายพร้อมจะขัดเกลา",
+    choices: [
+      { id: "finisher", title: "พัฒนาความเด็ดขาดในจังหวะสุดท้าย", description: "มุ่งเน้นการตัดสินใจและความมั่นใจเมื่อมีโอกาส", effects: { ego: 2 }, flags: ["finisher-weapon"], result: { title: "คุณเลือกความเด็ดขาด", body: "คุณตั้งเป้าพัฒนาความสามารถในการเปลี่ยนโอกาสให้เป็นผลงาน จุดแข็งนี้จะต้องพิสูจน์ตัวเองภายใต้แรงกดดัน", next: "เส้นทางต่อไปจะทดสอบว่าคุณรักษาความเด็ดขาดได้หรือไม่" } },
+      { id: "vision", title: "พัฒนาวิสัยทัศน์และการคาดการณ์", description: "มองภาพรวมล่วงหน้าและค้นหาพื้นที่ที่คนอื่นยังไม่เห็น", effects: { gameIq: 2 }, flags: ["vision-weapon"], result: { title: "คุณเลือกพัฒนาวิสัยทัศน์", body: "คุณจะฝึกมองสถานการณ์ล่วงหน้าและหาความเป็นไปได้ที่ซ่อนอยู่ ยิ่งอ่านเกมได้ดี คุณยิ่งสร้างทางเลือกได้มาก", next: "การทดสอบถัดไปจะดูว่าคุณใช้ข้อมูลได้รวดเร็วแค่ไหน" } },
+      { id: "link", title: "พัฒนาการเชื่อมเกมเพื่อสร้างโอกาส", description: "ใช้การประสานงานเป็นเครื่องมือเปิดพื้นที่ให้ตัวเองและทีม", effects: { teamTrust: 2 }, flags: ["link-weapon"], result: { title: "คุณเลือกการเชื่อมเกม", body: "คุณจะพัฒนาความสามารถในการเชื่อมจังหวะกับผู้เล่นรอบตัว โดยยังต้องรักษาเป้าหมายของตัวเองให้ชัดเจน", next: "เส้นทางต่อไปจะทดสอบว่าคุณสร้างความร่วมมือได้ภายใต้แรงกดดันหรือไม่" } }
+    ]
+  }
+];
+
+export const firstSelectionChapter = storyChapters[0];
+export const getStoryChapter = (chapterNumber: number) => storyChapters[chapterNumber - 1] ?? null;

@@ -8,7 +8,9 @@ export default function App() {
   const [chapter, setChapter] = useState(0);
   const [showResult, setShowResult] = useState(false);
   const [playerName, setPlayerName] = useState("STRIKER 001");
-  const [nameEditing, setNameEditing] = useState(false);\n  const [selectedStrikerId, setSelectedStrikerId] = useState("isagi");\n  const selectedStriker = strikerProfiles.find(item => item.id === selectedStrikerId) ?? strikerProfiles[0];
+  const [nameEditing, setNameEditing] = useState(false);
+  const [selectedStrikerId, setSelectedStrikerId] = useState("isagi");
+  const selectedStriker = strikerProfiles.find(item => item.id === selectedStrikerId) ?? strikerProfiles[0];
   const [attributes, setAttributes] = useState({ ego: 50, gameIq: 50, teamTrust: 50 });
   const activeChapter = storyChapters[chapter];
   const result = useMemo(() => choice?.result ?? null, [choice]);

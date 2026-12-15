@@ -134,4 +134,17 @@ test("players can choose independently and progress chapters separately", async 
   assert.equal(secondNextChoice.yourStoryState.selectedChoiceId, "adapt");
   assert.equal(secondNextChoice.yourStoryState.attributes.gameIq, 52);
   assert.equal(secondNextChoice.yourStoryState.attributes.teamTrust, 53);
+
+  second.send("advance_chapter", { chapterNumber: 3 });
+  const secondThird = await second.waitFor("chapter_advanced");
+  assert.equal(secondThird.yourStoryState.chapterId, "first-selection-awakening-choice");
+  second.send("choose", { choiceId: "vision" });
+  await second.waitFor("choice_result");
+  second.send("advance_chapter", { chapterNumber: 4 });
+  const secondFourth = await second.waitFor("chapter_advanced");
+  assert.equal(secondFourth.yourStoryState.chapterId, "first-selection-rival-read");
+  second.send("choose", { choiceId: "counter-read" });
+  const fourthChoice = await second.waitFor("choice_result");
+  assert.equal(fourthChoice.yourStoryState.selectedChoiceId, "counter-read");
+  assert.ok(fourthChoice.yourStoryState.relationshipFlags.includes("counter-read-route"));
 });

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 
-type RoomPlayer = { playerId: string; displayName: string; connected: boolean; hasChosen: boolean };
+type RoomPlayer = { playerId: string; displayName: string; connected: boolean; chapterNumber: number; hasChosen: boolean };
 type RoomView = { roomId: string; hostPlayerId: string; players: RoomPlayer[] };
 type StoryState = { attributes: Record<string, number>; selectedChoiceId?: string };
 type ServerMessage = { type: string; room?: RoomView; playerId?: string; yourStoryState?: StoryState; message?: string; code?: string; choiceId?: string };
@@ -8,7 +8,7 @@ type ServerMessage = { type: string; room?: RoomView; playerId?: string; yourSto
 const socketUrl = import.meta.env.VITE_WS_URL ||
   `${window.location.protocol === "https:" ? "wss" : "ws"}://${window.location.hostname}:3001/ws`;
 
-export default function MultiplayerPanel({ displayName, selectedChoiceId }: { displayName: string; selectedChoiceId?: string }) {
+export default function MultiplayerPanel({ displayName, selectedChoiceId, chapterNumber }: { displayName: string; selectedChoiceId?: string; chapterNumber: number }) {
   const socket = useRef<WebSocket | null>(null);
   const [status, setStatus] = useState("DISCONNECTED");
   const [room, setRoom] = useState<RoomView | null>(null);
@@ -16,7 +16,7 @@ export default function MultiplayerPanel({ displayName, selectedChoiceId }: { di
   const [roomCode, setRoomCode] = useState("");
   const [error, setError] = useState("");
   const [story, setStory] = useState<StoryState | null>(null);
-  const sentChoice = useRef<string | null>(null);
+  const sentChoice = useRef<string | null>(null);\n  const lastSentChapter = useRef(1);
 
   useEffect(() => () => socket.current?.close(), []);
 
@@ -48,7 +48,7 @@ export default function MultiplayerPanel({ displayName, selectedChoiceId }: { di
         setRoom(message.room);
         if (message.yourStoryState) setStory(message.yourStoryState);
       }
-      if (message.type === "choice_result") setStory(message.yourStoryState ?? null);
+      if (message.type === "choice_result" || message.type === "chapter_advanced") setStory(message.yourStoryState ?? null);
       if (message.type === "room_left") { setRoom(null); setPlayerId(""); setStory(null); setStatus("CONNECTED"); }
       if (message.type === "error") setError(message.message ?? message.code ?? "เกิดข้อผิดพลาด");
     };
@@ -76,7 +76,7 @@ export default function MultiplayerPanel({ displayName, selectedChoiceId }: { di
       ) : (
         <>
           <div className="room-code-line"><span>ROOM CODE</span><strong>{room.roomId}</strong><button onClick={() => navigator.clipboard?.writeText(room.roomId)}>COPY</button><button className="leave-room" onClick={leave}>LEAVE</button></div>
-          <div className="room-player-list">{room.players.map(player => <div className="room-player" key={player.playerId}><span className={player.connected ? "online-dot" : "offline-dot"}/><b>{player.displayName}</b>{player.playerId === room.hostPlayerId && <small>HOST</small>}<em>{player.hasChosen ? "CHOICE LOCKED" : "DECIDING…"}</em></div>)}</div>
+          <div className="room-player-list">{room.players.map(player => <div className="room-player" key={player.playerId}><span className={player.connected ? "online-dot" : "offline-dot"}/><b>{player.displayName}</b>{player.playerId === room.hostPlayerId && <small>HOST</small>}<em>{`CHAPTER ${player.chapterNumber} · ${player.hasChosen ? "CHOICE LOCKED" : "DECIDING…"}` }</em></div>)}</div>
           <p className="story-text">สถานะการเลือกของผู้เล่นคนอื่นจะแสดงให้เห็น แต่ตัวเลือกและผลลัพธ์ส่วนตัวจะไม่ถูกเปิดเผย</p>
           {story?.selectedChoiceId && <div className="effects"><span>YOUR PERSONAL ATTRIBUTES</span>{Object.entries(story.attributes).map(([key, value]) => <b key={key}>{key.toUpperCase()} {value}</b>)}</div>}
         </>

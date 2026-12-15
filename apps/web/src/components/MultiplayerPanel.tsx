@@ -13,6 +13,7 @@ type ServerMessage = {
   code?: string;
   cinematic?: { eventId: string; chapterNumber: number; startedAt: number; startedBy: string };
   eventId?: string;
+  control?: { eventId: string; action: "play" | "pause" | "seek"; position: number; issuedAt: number };
 };
 
 const socketUrl = import.meta.env.VITE_WS_URL ||

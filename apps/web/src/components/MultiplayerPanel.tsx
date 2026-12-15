@@ -8,16 +8,16 @@ type ServerMessage = { type: string; room?: RoomView; playerId?: string; yourSto
 const socketUrl = import.meta.env.VITE_WS_URL ||
   `${window.location.protocol === "https:" ? "wss" : "ws"}://${window.location.hostname}:3001/ws`;
 
-export default function MultiplayerPanel({ displayName }: { displayName: string }) {
+export default function MultiplayerPanel({ displayName, selectedChoiceId }: { displayName: string; selectedChoiceId?: string }) {
   const socket = useRef<WebSocket | null>(null);
   const [status, setStatus] = useState("DISCONNECTED");
   const [room, setRoom] = useState<RoomView | null>(null);
   const [playerId, setPlayerId] = useState("");
   const [roomCode, setRoomCode] = useState("");
   const [error, setError] = useState("");
-  const [story, setStory] = useState<StoryState | null>(null);
+  const [story, setStory] = useState<StoryState | null>(null);\n  const sentChoice = useRef<string | null>(null);
 
-  useEffect(() => () => socket.current?.close(), []);
+  useEffect(() => () => socket.current?.close(), []);\n\n  useEffect(() => {\n    if (room && selectedChoiceId && sentChoice.current !== selectedChoiceId && socket.current?.readyState === WebSocket.OPEN) {\n      socket.current.send(JSON.stringify({ type: "choose", choiceId: selectedChoiceId }));\n      sentChoice.current = selectedChoiceId;\n    }\n  }, [room, selectedChoiceId]);
 
   function connect(action: "create_room" | "join_room") {
     setError("");

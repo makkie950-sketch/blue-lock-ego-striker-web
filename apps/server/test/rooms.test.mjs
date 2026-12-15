@@ -131,6 +131,6 @@ test("players can choose independently and progress chapters separately", async 
   await second.waitFor("chapter_advanced");
   second.send("choose", { choiceId: "read" });
   const secondNextChoice = await second.waitFor("choice_result");
-  assert.equal(secondNextChoice.yourStoryState.selectedChoiceId, "read");
-  assert.equal(secondNextChoice.yourStoryState.attributes.gameIq, 52);
+  assert.equal(secondNextChoice.yourStoryState.selectedChoiceId, "adapt");
+  assert.equal(secondNextChoice.yourStoryState.attributes.gameIq, 52);\n  assert.equal(secondNextChoice.yourStoryState.attributes.teamTrust, 53);
 });

@@ -78,7 +78,7 @@ export default function App() {
             </section>
           )}
 
-          <MultiplayerPanel displayName={playerName} />
+          <MultiplayerPanel displayName={playerName} selectedChoiceId={choice?.id} />
           <footer><span>{PROJECT_NAME}</span><span>UNOFFICIAL FAN PROJECT · STORY PROTOTYPE</span></footer>
         </section>
       </div>

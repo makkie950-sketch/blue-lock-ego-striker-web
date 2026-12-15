@@ -81,7 +81,8 @@ function handle(client: Client, raw: RawData) {
   const { room, player } = current(client);
   if (!room || !player) { fail(client, "NOT_IN_ROOM", "กรุณาสร้างหรือเข้าร่วมห้องก่อน"); return; }
   if (msg.type === "choose") {
-    const activeChapter = getStoryChapter(player.chapterNumber);\n    const selected = activeChapter?.choices.find(c => c.id === msg.choiceId);
+    const activeChapter = getStoryChapter(player.chapterNumber);
+    const selected = activeChapter?.choices.find(c => c.id === msg.choiceId);
     if (!selected) { fail(client, "INVALID_CHOICE", "ไม่พบตัวเลือกนี้"); return; }
     if (player.state.selectedChoiceId) { fail(client, "CHOICE_LOCKED", "คุณเลือกไปแล้วในบทนี้"); return; }
     player.state.selectedChoiceId = selected.id;
@@ -91,7 +92,7 @@ function handle(client: Client, raw: RawData) {
     for (const flag of selected.flags) {
       if (!player.state.relationshipFlags.includes(flag)) player.state.relationshipFlags.push(flag);
     }
-    send(client, "choice_result", { choiceId, yourStoryState: player.state });
+    send(client, "choice_result", { choiceId: selected.id, yourStoryState: player.state, result: selected.result });
     broadcast(room);
     return;
   }
